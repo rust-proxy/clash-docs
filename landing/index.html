@@ -3,21 +3,339 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="ClashRS User Manual in English and Simplified Chinese / ClashRS 中英双语用户手册">
 <title>ClashRS · Documentation</title>
+<link rel="icon" href="en/assets/images/clashrs.png">
+<link rel="alternate" hreflang="en" href="en/">
+<link rel="alternate" hreflang="zh" href="zh/">
+<link rel="alternate" hreflang="x-default" href="en/">
 <style>
-  :root { color-scheme: light dark; font: 1.125rem/1.5 system-ui, sans-serif; }
-  body { margin: 0 auto; max-width: 36rem; padding: 12vh 1.5rem; }
-  h1 { margin-bottom: .5rem; }
-  a { color: LinkText; text-underline-offset: .2em; }
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f7fb;
+    --bg-glow-1: rgba(99, 102, 241, 0.14);
+    --bg-glow-2: rgba(56, 189, 248, 0.14);
+    --surface: rgba(255, 255, 255, 0.86);
+    --surface-hover: #ffffff;
+    --border: rgba(15, 23, 42, 0.1);
+    --border-hover: rgba(79, 70, 229, 0.45);
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-subtle: #64748b;
+    --accent: #4f46e5;
+    --accent-soft: rgba(79, 70, 229, 0.1);
+    --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.12);
+    --shadow-hover: 0 2px 6px rgba(79, 70, 229, 0.08), 0 16px 32px -14px rgba(79, 70, 229, 0.22);
+    --logo-shadow: 0 10px 28px -8px rgba(79, 70, 229, 0.32);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1117;
+      --bg-glow-1: rgba(99, 102, 241, 0.2);
+      --bg-glow-2: rgba(56, 189, 248, 0.14);
+      --surface: rgba(24, 28, 39, 0.82);
+      --surface-hover: #1e2333;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-hover: rgba(129, 140, 248, 0.55);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-subtle: #64748b;
+      --accent: #818cf8;
+      --accent-soft: rgba(129, 140, 248, 0.16);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 12px 28px -12px rgba(0, 0, 0, 0.55);
+      --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.35), 0 20px 36px -14px rgba(99, 102, 241, 0.28);
+      --logo-shadow: 0 12px 32px -8px rgba(56, 189, 248, 0.28);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.25rem;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(42rem 26rem at 18% 12%, var(--bg-glow-1), transparent 70%),
+      radial-gradient(38rem 24rem at 82% 84%, var(--bg-glow-2), transparent 70%);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  main {
+    width: 100%;
+    max-width: 36rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2.25rem;
+  }
+
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.75rem;
+  }
+
+  .logo {
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    box-shadow: var(--logo-shadow);
+    margin-bottom: 0.25rem;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 4vw, 2.125rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  .subtitle {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .lang-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .lang-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    padding: 1.375rem 1.5rem;
+    border-radius: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .lang-card:hover,
+  .lang-card:focus-visible {
+    transform: translateY(-2px);
+    background: var(--surface-hover);
+    border-color: var(--border-hover);
+    box-shadow: var(--shadow-hover);
+    outline: none;
+  }
+
+  .lang-card:focus-visible {
+    box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-hover);
+  }
+
+  .lang-card[data-recommended="true"] {
+    border-color: var(--border-hover);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .lang-code {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1875rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .rec-badge {
+    display: none;
+    align-items: center;
+    padding: 0.1875rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  .lang-card[data-recommended="true"] .rec-badge {
+    display: inline-flex;
+  }
+
+  .arrow {
+    color: var(--text-subtle);
+    transition: transform 0.18s ease, color 0.18s ease;
+    flex-shrink: 0;
+  }
+
+  .lang-card:hover .arrow,
+  .lang-card:focus-visible .arrow {
+    color: var(--accent);
+    transform: translateX(3px);
+  }
+
+  .lang-name {
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+
+  .lang-desc {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--text-subtle);
+  }
+
+  footer a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  footer a:hover,
+  footer a:focus-visible {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    outline: none;
+  }
+
+  .dot {
+    opacity: 0.45;
+    user-select: none;
+  }
+
+  @media (max-width: 540px) {
+    .lang-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lang-card,
+    .arrow,
+    footer a {
+      transition: none;
+    }
+
+    .lang-card:hover,
+    .lang-card:focus-visible,
+    .lang-card:hover .arrow,
+    .lang-card:focus-visible .arrow {
+      transform: none;
+    }
+  }
 </style>
 </head>
 <body>
 <main>
-<h1>ClashRS</h1>
-<nav aria-label="Language">
-  <a href="en/" hreflang="en" lang="en">English</a> ·
-  <a href="zh/" hreflang="zh" lang="zh">简体中文</a>
-</nav>
+  <header class="hero">
+    <img class="logo" src="en/assets/images/clashrs.png" alt="ClashRS" width="72" height="72">
+    <h1>ClashRS</h1>
+    <p class="subtitle">Select documentation language · 请选择文档语言</p>
+  </header>
+
+  <nav class="lang-grid" aria-label="Language">
+    <a class="lang-card" href="en/" hreflang="en" lang="en" data-lang="en">
+      <div class="card-top">
+        <span class="badges">
+          <span class="lang-code">EN</span>
+          <span class="rec-badge">Recommended</span>
+        </span>
+        <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14"/>
+          <path d="m12 5 7 7-7 7"/>
+        </svg>
+      </div>
+      <div>
+        <span class="lang-name">English</span>
+        <span class="lang-desc">ClashRS User Manual</span>
+      </div>
+    </a>
+
+    <a class="lang-card" href="zh/" hreflang="zh" lang="zh" data-lang="zh">
+      <div class="card-top">
+        <span class="badges">
+          <span class="lang-code">ZH</span>
+          <span class="rec-badge">推荐</span>
+        </span>
+        <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14"/>
+          <path d="m12 5 7 7-7 7"/>
+        </svg>
+      </div>
+      <div>
+        <span class="lang-name">简体中文</span>
+        <span class="lang-desc">ClashRS 用户手册</span>
+      </div>
+    </a>
+  </nav>
+
+  <footer>
+    <a href="https://github.com/Watfaq/clash-rs">Watfaq/clash-rs</a>
+    <span class="dot" aria-hidden="true">·</span>
+    <a href="https://github.com/rust-proxy/clash-docs">rust-proxy/clash-docs</a>
+    <span class="dot" aria-hidden="true">·</span>
+    <a href="https://github.com/Watfaq/clash-rs/releases">Releases</a>
+  </footer>
 </main>
+<script>
+  (function () {
+    var langs = navigator.languages && navigator.languages.length
+      ? navigator.languages
+      : [navigator.language || ""];
+    var preferred = "en";
+    for (var i = 0; i < langs.length; i++) {
+      var code = String(langs[i]).toLowerCase();
+      if (code.startsWith("zh")) { preferred = "zh"; break; }
+      if (code.startsWith("en")) { preferred = "en"; break; }
+    }
+    var card = document.querySelector('.lang-card[data-lang="' + preferred + '"]');
+    if (card) card.setAttribute("data-recommended", "true");
+  })();
+</script>
 </body>
 </html>
