@@ -11,19 +11,19 @@ Two built-in proxies — **`DIRECT`** and **`REJECT`** — are registered automa
 | `direct` | Direct egress | Always `true` | TCP | Built-in | This page |
 | `reject` | Drop connection | `false` | All | Built-in | This page |
 | `ss` | Plain, `obfs`, `v2ray-plugin` (WS), `shadow-tls` v3 | `true` | TCP + UDP | `shadowsocks` (`standard`) | [Shadowsocks](shadowsocks.md) |
-| `trojan` | TLS, WS, gRPC, mTLS | `false` | TCP + UDP | Built-in | [Trojan, VMess & VLESS](v2ray.md) |
-| `vmess` | TCP, TLS, WS, H2, gRPC, XHTTP, mTLS | `true` | TCP + UDP | Built-in | [Trojan, VMess & VLESS](v2ray.md) |
-| `vless` | TCP, TLS, WS, H2, gRPC, XHTTP, REALITY, Vision, mTLS | `true` | TCP + UDP | Built-in | [Trojan, VMess & VLESS](v2ray.md) |
+| `trojan` | TLS, WS, gRPC, mTLS | `false` | TCP + UDP | Built-in | [Trojan](trojan.md) |
+| `vmess` | TCP, TLS, WS, H2, gRPC, XHTTP, mTLS | `true` | TCP + UDP | Built-in | [VMess](vmess.md) |
+| `vless` | TCP, TLS, WS, H2, gRPC, XHTTP, REALITY, Vision, mTLS | `true` | TCP + UDP | Built-in | [VLESS](vless.md) |
 | `tuic` | QUIC v5 (`bbr`/`bbr3`/`cubic`/`new_reno`), mTLS | Always `true` | Not supported | `tuic` (`standard`) | [TUIC](tuic.md) |
-| `hysteria2` | QUIC, port hopping, Salamander obfs, mTLS | Server-negotiated | Not in schema | Built-in | [Hysteria2 & ShadowQUIC](quic.md) |
-| `shadowquic` | QUIC / over-stream, JLS, brutal/bbr/bbr3 | Always `true` | Not supported | `shadowquic` (`standard`) | [Hysteria2 & ShadowQUIC](quic.md) |
-| `anytls` | TLS + UoT v2, mTLS | `false` | TCP + UDP | Built-in | [AnyTLS, Naive & SOCKS5](tls-socks.md) |
-| `naive` | HTTP/2 or QUIC (Cronet) + UoT v2 | `false` | Rejected (`InvalidConfig`) | `naive` (**opt-in**) | [AnyTLS, Naive & SOCKS5](tls-socks.md) |
-| `socks5` | Plain TCP or TLS + UDP | `true` | TCP + UDP | Built-in | [AnyTLS, Naive & SOCKS5](tls-socks.md) |
-| `wireguard` | Userspace BoringTun (IPv4/IPv6) | `false` | Not supported | `wireguard` (`standard`) | [VPN & Tunneling](vpn.md) |
-| `ssh` | SSH tunnel (password, key, host-key, TOTP) | `false` | TCP | `ssh` (`standard`) | [VPN & Tunneling](vpn.md) |
-| `tailscale` | Tailnet / Headscale mesh VPN | Always `true` | Not supported | `tailscale` (`standard`) | [VPN & Tunneling](vpn.md) |
-| `tor` | Tor onion routing | `false` | Not supported | `onion` (`plus` build) | [VPN & Tunneling](vpn.md) |
+| `hysteria2` | QUIC, port hopping, Salamander obfs, mTLS | Server-negotiated | Not in schema | Built-in | [Hysteria2](hysteria2.md) |
+| `shadowquic` | QUIC / over-stream, JLS, brutal/bbr/bbr3 | Always `true` | Not supported | `shadowquic` (`standard`) | [ShadowQUIC](shadowquic.md) |
+| `anytls` | TLS + UoT v2, mTLS | `false` | TCP + UDP | Built-in | [AnyTLS](anytls.md) |
+| `naive` | HTTP/2 or QUIC (Cronet) + UoT v2 | `false` | Rejected (`InvalidConfig`) | `naive` (**opt-in**) | [Naive](naive.md) |
+| `socks5` | Plain TCP or TLS + UDP | `true` | TCP + UDP | Built-in | [SOCKS5](socks5.md) |
+| `wireguard` | Userspace BoringTun (IPv4/IPv6) | `false` | Not supported | `wireguard` (`standard`) | [WireGuard](wireguard.md) |
+| `ssh` | SSH tunnel (password, key, host-key, TOTP) | `false` | TCP | `ssh` (`standard`) | [SSH](ssh.md) |
+| `tailscale` | Tailnet / Headscale mesh VPN | Always `true` | Not supported | `tailscale` (`standard`) | [Tailscale](tailscale.md) |
+| `tor` | Tor onion routing | `false` | Not supported | `onion` (`plus` build) | [Tor](tor.md) |
 
 !!! warning "Unsupported Outbound Types & Per-Proxy Fields"
     - **Unsupported types**: `http` outbound, `snell`, and `ssr` are **not** supported and fail YAML parsing.

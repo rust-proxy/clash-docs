@@ -1,39 +1,4 @@
-# AnyTLS, Naive & SOCKS5 Outbounds
-
-## AnyTLS (`type: anytls`)
-
-- **Feature**: Built-in (all platforms).
-- **`connect-via`**: TCP + UDP supported.
-
-### Fields
-
-| Key | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `name`, `server`, `port`, `connect-via` | Common | Yes (except `connect-via`) | — | Standard outbound options. |
-| `password` | `string` | Yes | — | AnyTLS password. |
-| `sni` | `string` | No | `server` | TLS SNI. |
-| `alpn` | `list[string]` | No | `["h2", "http/1.1"]` | TLS ALPN list. |
-| `skip-cert-verify` | `bool` | No | `false` | Skip TLS certificate verification. |
-| `udp` | `bool` | No | `false` | Enable UDP relay via UoT v2. |
-| `tls-cert`, `tls-key` | `string` | No | `None` | Paired mTLS client certificate and private key. |
-
-!!! note "Parsed-only AnyTLS fields"
-    `fingerprint`, `client-fingerprint`, `idle-session-check-interval`, `idle-session-timeout`, and `min-idle-session` are accepted in YAML for profile compatibility, log a warning, and have no runtime effect.
-
-```yaml
-proxies:
-  - name: anytls-node
-    type: anytls
-    server: anytls.example.com
-    port: 443
-    password: "your-anytls-password"
-    sni: anytls.example.com
-    udp: true
-```
-
----
-
-## Naive (`type: naive`)
+# Naive Outbound (`type: naive`)
 
 Powered by Wind + Chromium Cronet, supporting HTTP/2 and QUIC transports with optional UDP over TCP (UoT v2).
 
@@ -43,7 +8,7 @@ Powered by Wind + Chromium Cronet, supporting HTTP/2 and QUIC transports with op
 cargo build --locked --release -p clash-rs --features naive-static,naive-download
 ```
 
-### Fields
+## Fields
 
 | Key | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
@@ -60,11 +25,13 @@ cargo build --locked --release -p clash-rs --features naive-static,naive-downloa
 | `skip-cert-verify` | `bool` | No | `false` | **Setting `true` is rejected with an error.** Trust self-signed certificates via `ca-cert` instead. |
 | `sni` | `string` | No | `None` | **If set, must match `server` case-insensitively** or config validation fails. |
 
-### Operational Notes
+## Operational Notes
 
 - With TUN active, Naive supports outbound interface selection on Linux, macOS, and Windows, and `routing-mark` on Linux (Android ignores both).
 - If the proxy hostname cannot be resolved, configure `dns.proxy-server-nameserver` or add it to `dns.fake-ip-filter`.
 - When a config reload or provider update replaces a Naive proxy, existing TCP/UDP sessions close once the old proxy instance is released.
+
+## Example
 
 ```yaml
 proxies:
@@ -77,35 +44,4 @@ proxies:
     quic: false
     udp: true
     concurrency: 2
-```
-
----
-
-## SOCKS5 (`type: socks5`)
-
-- **Feature**: Built-in (all platforms).
-- **`connect-via`**: TCP + UDP supported.
-
-### Fields
-
-| Key | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `name`, `server`, `port`, `connect-via` | Common | Yes (except `connect-via`) | — | Standard outbound options. |
-| `username` | `string` | No | `None` | SOCKS5 authentication username. |
-| `password` | `string` | No | `None` | SOCKS5 authentication password. |
-| `tls` | `bool` | No | `false` | Wrap SOCKS5 control connection in TLS. |
-| `sni` | `string` | No | `server` | TLS SNI (when `tls: true`). |
-| `skip-cert-verify` | `bool` | No | `false` | Skip TLS certificate verification. |
-| `udp` | `bool` | No | `true` | Enable UDP relay (`UDP_ASSOCIATE`). |
-
-```yaml
-proxies:
-  - name: upstream-socks
-    type: socks5
-    server: 192.0.2.10
-    port: 1080
-    username: "alice"
-    password: "secret"
-    tls: false
-    udp: true
 ```

@@ -11,19 +11,19 @@
 | `direct` | 直连出口 | 恒为 `true` | TCP | 内置 | 本页 |
 | `reject` | 拒绝连接 | `false` | 全部 | 内置 | 本页 |
 | `ss` | 原生、`obfs`、`v2ray-plugin`（WS）、`shadow-tls` v3 | `true` | TCP + UDP | `shadowsocks`（`standard`） | [Shadowsocks](shadowsocks.md) |
-| `trojan` | TLS、WS、gRPC、mTLS | `false` | TCP + UDP | 内置 | [Trojan / VMess / VLESS](v2ray.md) |
-| `vmess` | TCP、TLS、WS、H2、gRPC、XHTTP、mTLS | `true` | TCP + UDP | 内置 | [Trojan / VMess / VLESS](v2ray.md) |
-| `vless` | TCP、TLS、WS、H2、gRPC、XHTTP、REALITY、Vision、mTLS | `true` | TCP + UDP | 内置 | [Trojan / VMess / VLESS](v2ray.md) |
+| `trojan` | TLS、WS、gRPC、mTLS | `false` | TCP + UDP | 内置 | [Trojan](trojan.md) |
+| `vmess` | TCP、TLS、WS、H2、gRPC、XHTTP、mTLS | `true` | TCP + UDP | 内置 | [VMess](vmess.md) |
+| `vless` | TCP、TLS、WS、H2、gRPC、XHTTP、REALITY、Vision、mTLS | `true` | TCP + UDP | 内置 | [VLESS](vless.md) |
 | `tuic` | QUIC v5（`bbr`/`bbr3`/`cubic`/`new_reno`）、mTLS | 恒为 `true` | 不支持 | `tuic`（`standard`） | [TUIC](tuic.md) |
-| `hysteria2` | QUIC、端口跳跃、Salamander 混淆、mTLS | 服务端协商 | 无此字段 | 内置 | [Hysteria2 与 ShadowQUIC](quic.md) |
-| `shadowquic` | QUIC / over-stream、JLS、brutal/bbr/bbr3 | 恒为 `true` | 不支持 | `shadowquic`（`standard`） | [Hysteria2 与 ShadowQUIC](quic.md) |
-| `anytls` | TLS + UoT v2、mTLS | `false` | TCP + UDP | 内置 | [AnyTLS / Naive / SOCKS5](tls-socks.md) |
-| `naive` | HTTP/2 或 QUIC（Cronet）+ UoT v2 | `false` | 显式拒绝报错 | `naive`（**默认未启用**） | [AnyTLS / Naive / SOCKS5](tls-socks.md) |
-| `socks5` | 明文 TCP 或 TLS + UDP | `true` | TCP + UDP | 内置 | [AnyTLS / Naive / SOCKS5](tls-socks.md) |
-| `wireguard` | 用户态 BoringTun（IPv4/IPv6） | `false` | 不支持 | `wireguard`（`standard`） | [WireGuard / SSH / Tailscale / Tor](vpn.md) |
-| `ssh` | SSH 隧道（密码、私钥、host-key、TOTP） | `false` | TCP | `ssh`（`standard`） | [WireGuard / SSH / Tailscale / Tor](vpn.md) |
-| `tailscale` | Tailnet / Headscale 组网 | 恒为 `true` | 不支持 | `tailscale`（`standard`） | [WireGuard / SSH / Tailscale / Tor](vpn.md) |
-| `tor` | Tor 洋葱路由 | `false` | 不支持 | `onion`（`plus` 构建） | [WireGuard / SSH / Tailscale / Tor](vpn.md) |
+| `hysteria2` | QUIC、端口跳跃、Salamander 混淆、mTLS | 服务端协商 | 无此字段 | 内置 | [Hysteria2](hysteria2.md) |
+| `shadowquic` | QUIC / over-stream、JLS、brutal/bbr/bbr3 | 恒为 `true` | 不支持 | `shadowquic`（`standard`） | [ShadowQUIC](shadowquic.md) |
+| `anytls` | TLS + UoT v2、mTLS | `false` | TCP + UDP | 内置 | [AnyTLS](anytls.md) |
+| `naive` | HTTP/2 或 QUIC（Cronet）+ UoT v2 | `false` | 显式拒绝报错 | `naive`（**默认未启用**） | [Naive](naive.md) |
+| `socks5` | 明文 TCP 或 TLS + UDP | `true` | TCP + UDP | 内置 | [SOCKS5](socks5.md) |
+| `wireguard` | 用户态 BoringTun（IPv4/IPv6） | `false` | 不支持 | `wireguard`（`standard`） | [WireGuard](wireguard.md) |
+| `ssh` | SSH 隧道（密码、私钥、host-key、TOTP） | `false` | TCP | `ssh`（`standard`） | [SSH](ssh.md) |
+| `tailscale` | Tailnet / Headscale 组网 | 恒为 `true` | 不支持 | `tailscale`（`standard`） | [Tailscale](tailscale.md) |
+| `tor` | Tor 洋葱路由 | `false` | 不支持 | `onion`（`plus` 构建） | [Tor](tor.md) |
 
 !!! warning "不支持的出站类型与单节点字段"
     - **不支持的类型**：不支持 `http` 出站、`snell` 与 `ssr`（YAML 解析阶段直接报错）。
