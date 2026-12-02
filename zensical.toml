@@ -5,7 +5,7 @@ docs_dir = "docs/en"
 site_dir = "site/clash/en"
 repo_name = "clash-rs"
 repo_url = "https://github.com/Watfaq/clash-rs"
-edit_uri = "https://github.com/Watfaq-legacy/docs/edit/master/docs/en/"
+edit_uri = "https://github.com/rust-proxy/clash-docs/edit/master/docs/en/"
 nav = [
   { "Overview" = "index.md" },
   { "Quick start" = [
@@ -105,7 +105,7 @@ alternate = [
 ]
 social = [
   { icon = "fontawesome/brands/github", link = "https://github.com/Watfaq/clash-rs" },
-  { icon = "material/file-document", link = "https://github.com/Watfaq-legacy/docs" },
+  { icon = "material/file-document", link = "https://github.com/rust-proxy/clash-docs" },
 ]
 
 [project.extra.analytics]

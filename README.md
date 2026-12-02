@@ -1,26 +1,91 @@
 # ClashRS 用户手册
 
-本站用 Zensical 分别构建英文和简体中文手册。发布入口为 [docs.watfaq.com/clash/](https://docs.watfaq.com/clash/)。
+[![Deploy](https://github.com/rust-proxy/clash-docs/actions/workflows/deploy.yml/badge.svg)](https://github.com/rust-proxy/clash-docs/actions/workflows/deploy.yml)
+[![License: CC0-1.0](https://img.shields.io/badge/License-CC0%201.0-lightgrey.svg)](LICENSE)
 
-## 本地构建和预览
+本仓库托管 [ClashRS](https://github.com/Watfaq/clash-rs) 的英文与简体中文双语用户手册，基于 [Zensical](https://zensical.org/) 构建，文档内容以 **ClashRS v0.10.x** 源码为基线持续维护。
 
-在本文档仓库根目录使用 Python 3.13 运行：
+- 在线阅读：[语言选择入口](https://docs.watfaq.com/clash/) · [English](https://docs.watfaq.com/clash/en/) · [简体中文](https://docs.watfaq.com/clash/zh/)
+- 覆盖内容：快速开始（安装、CLI / 环境变量、图形客户端与面板）、基础配置、通用类型与传输层、DNS、TUN、多协议入站与出站、代理组、路由规则、Providers、完整配置示例、Mihomo 兼容与安全路径、REST API。
+
+## 仓库结构
+
+| 路径 | 说明 |
+| --- | --- |
+| `docs/en/`、`docs/zh/` | 英文与简体中文 Markdown 文档源码，两边保持相同相对路径 |
+| `shared/full-example.md` | 双语复用的完整配置示例片段，由 `config/full.md` 通过 snippets 引入 |
+| `landing/index.html` | `/clash/` 根入口的语言选择页 |
+| `overrides/` | Zensical 主题覆写（`main.html` 实现当前页跨语言切换）与站点图标（`assets/images/clashrs.png`） |
+| `zensical.toml`、`zensical.zh.toml` | 英文与简体中文站点配置及导航菜单 |
+| `build_site.rs` | Cargo script：通过 `uvx` 以 `--clean --strict` 构建双语站点并复制入口页到 `site/clash/` |
+| `tests/check_site.rs` | Cargo script：校验生成站点中的站内链接、搜索索引、语言声明与 `hreflang` 映射 |
+| `.github/workflows/` | GitHub Pages 构建部署（`deploy.yml`）与 PR 提交邮箱检查（`email-check.yml`） |
+
+## 本地构建与预览
+
+环境要求：
+
+- **Rust nightly** 工具链（用于运行 `cargo +nightly -Zscript`）
+- **[uv](https://docs.astral.sh/uv/)**（用于按需通过 `uvx` 运行固定版本的 `zensical==0.1.4`，无需手动创建虚拟环境或安装 Python 依赖）
+
+### 完整双语构建与校验
+
+在仓库根目录构建英文、简体中文两套站点与共享入口页，并运行站点完整性检查：
 
 ```sh
-python -m pip install -r requirements.txt
-python build.py
-python tests/check_site.py
-python -m http.server 8000 --bind 127.0.0.1 --directory site
+cargo +nightly -Zscript build_site.rs
+cargo +nightly -Zscript tests/check_site.rs
+uv run python -m http.server 8000 --bind 127.0.0.1 --directory site
 ```
 
-打开 <http://127.0.0.1:8000/clash/> 选择语言。两套站点分别位于 `/clash/en/` 和 `/clash/zh/`。
+打开 <http://127.0.0.1:8000/clash/> 即可访问语言选择入口，两套站点分别位于 `/clash/en/` 与 `/clash/zh/`。
 
-推送到 `master` 后，CI 会构建并检查双语站点，再将 `site/` 作为 Pages 产物直接部署。在仓库的 **Settings → Pages** 中，将 **Source** 设为 **GitHub Actions**，自定义域名使用 `docs.watfaq.com`。
+`tests/check_site.rs` 会自动验证：
 
-只预览一种语言并在编辑时自动刷新，可以使用 `zensical serve -f zensical.toml`（英文）或 `zensical serve -f zensical.zh.toml`（简体中文）。跨语言切换请使用上述双语预览。
+- `site/` 内所有指向 `docs.watfaq.com` 的站内链接与静态资源均真实存在；
+- 英文与简体中文的 `search.json` 语言配置及页面收录完整；
+- 每个文档页面的 `<html lang="...">`、导航语言菜单与 `<link rel="alternate" hreflang="...">` 在 `/clash/en/` 和 `/clash/zh/` 间一一对应。
 
-## 维护文档
+### 单语言实时预览
 
-- 在 `docs/en/` 和 `docs/zh/` 使用相同的相对路径，语言菜单通过该路径切换到对应文章。
-- 在 `zensical.toml` 和 `zensical.zh.toml` 中分别维护导航标题。尚未翻译的页面可以先在对应路径放入带有英文原文链接的简短说明。
-- 两种语言的完整配置示例都引用 `shared/full-example.md`，修改示例只需编辑这一份文件。站点图标位于 `overrides/assets/images/`。
+仅编辑某一种语言并需要保存自动刷新时，可直接通过 `uvx` 启动 Zensical 开发服务器：
+
+```sh
+# 英文
+uvx zensical==0.1.4 serve -f zensical.toml
+
+# 简体中文
+uvx zensical==0.1.4 serve -f zensical.zh.toml
+```
+
+> Windows 下单语言预览请追加 `--with tzdata`（例如 `uvx --with tzdata zensical==0.1.4 serve -f zensical.zh.toml`）；`build_site.rs` 已在 Windows 上自动附带该参数。单语言预览不包含另一语言目录与 `/clash/` 入口页，如需验证跨语言切换请使用上方的完整双语构建与预览流程。
+
+## 维护与贡献
+
+欢迎提交 Issue 或 Pull Request 完善文档，提交前请注意：
+
+- **双语路径对齐**：在 `docs/en/` 与 `docs/zh/` 中保持完全一致的相对路径。`overrides/main.html` 依赖该约定将语言切换菜单指向当前文章对应的另一语言版本，且 `tests/check_site.rs` 会对此做严格检查。
+- **同步导航配置**：新增或移动页面时，需同步更新 `zensical.toml` 与 `zensical.zh.toml` 中的 `nav` 条目。尚未完成翻译的页面可先在对应路径放置附带英文原文链接的简短说明。
+- **共享完整示例**：英文与简体中文的完整配置示例页均通过 `--8<-- "full-example.md"` 引入 `shared/full-example.md`，更新示例时只需编辑这一份文件。
+- **本地验证**：提交前请执行 `cargo +nightly -Zscript build_site.rs` 与 `cargo +nightly -Zscript tests/check_site.rs`，确保 `--strict` 构建与双语契约检查全部通过。
+- **提交邮箱规则**：Pull Request 会自动运行 [email-check.yml](.github/workflows/email-check.yml)，提交作者邮箱不可命中 [.github/email-blacklist.txt](.github/email-blacklist.txt) 中的域名规则。
+
+## 自动部署
+
+推送到 `master` 分支后，[.github/workflows/deploy.yml](.github/workflows/deploy.yml) 会通过 Rust nightly 与 `uv` 执行 `build_site.rs` 和 `tests/check_site.rs`，并将 `site/` 作为 GitHub Pages Artifact 部署上线。
+
+仓库的 GitHub Pages 设置为：
+
+- **Source**：GitHub Actions
+- **Custom domain**：`docs.watfaq.com`
+
+## 相关链接
+
+- 源码仓库：[Watfaq/clash-rs](https://github.com/Watfaq/clash-rs)
+- 版本发布：[GitHub Releases](https://github.com/Watfaq/clash-rs/releases)
+- 容器镜像：[ghcr.io/watfaq/clash-rs](https://github.com/Watfaq/clash-rs/pkgs/container/clash-rs)
+- 交流社区：[Telegram 用户群](https://t.me/thisisnotclash)
+
+## 许可证
+
+本仓库文档依据 [CC0 1.0 Universal](LICENSE) 协议贡献至公有领域。
