@@ -16,11 +16,15 @@ ClashRS 已针对 Clash Verge 的配置与 Windows TUN 参数提供兼容支持�
 2. 若使用 **Clash Verge Service**（服务模式），请将配置文件及所有引用的外部文件（GeoData、Provider、证书等）放在服务运行目录内，因为服务模式会强制开启 [安全路径约束](../guides/compatibility.md#safe-paths)。
 3. 在 Windows 上开启 **TUN** 时，无论界面中选择哪种协议栈选项（`system`、`gvisor`、`mixed`），ClashRS 均统一使用内置 Rust 网络协议栈；只要 `wintun.dll` 存在或已内嵌即可直接工作。
 
+### clash-rs-desktop（概念验证）
+
+[clash-rs-desktop](https://github.com/ibigbug/clash-rs-desktop)（Choclite 桌面版）是一个面向 Windows 与 Linux 的 ClashRS 桌面客户端，目前处于**概念验证（PoC）阶段**，支持系统代理模式与基于后台服务的 TUN 增强模式。
+
 ## 移动端客户端
 
 | 平台 | 客户端 | 说明 |
 | --- | --- | --- |
-| **Android** | [clash-android](https://github.com/rust-proxy/clash-android) | 基于 `clash-ffi`，支持 Android VPN `fd://` TUN 与 TProxy |
+| **Android** | [clash-android](https://github.com/rust-proxy/clash-android) | **概念验证（PoC）阶段**；基于 `clash-ffi`，支持 Android VPN `fd://` TUN 与 TProxy |
 | **iOS / iPadOS** | [ChocLite](https://apps.apple.com/app/id6467517938) | 基于 ClashRS 构建的官方 iOS 客户端（[TestFlight 测试版](https://testflight.apple.com/join/cLy4Ub5C)） |
 
 ## 内置与外置 Web 面板

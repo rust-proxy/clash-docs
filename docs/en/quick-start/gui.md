@@ -16,11 +16,15 @@ ClashRS supports Mihomo-compatible profiles and TUN settings used by Clash Verge
 2. When using **Clash Verge Service**, keep configuration files and all referenced assets (GeoData, providers, certificates) inside the service runtime directory, because service mode enforces [Safe Paths](../guides/compatibility.md#safe-paths).
 3. When enabling **TUN** on Windows, all stack choices (`system`, `gvisor`, `mixed`) use the same native ClashRS Rust network stack, and Wintun is handled automatically when `wintun.dll` is present or embedded.
 
+### clash-rs-desktop (Proof of Concept)
+
+[clash-rs-desktop](https://github.com/ibigbug/clash-rs-desktop) (Choclite for Desktop) is a desktop client for ClashRS targeting Windows and Linux. It is currently in the **proof-of-concept (PoC)** stage, supporting system proxy mode and a service-backed TUN enhanced mode.
+
 ## Mobile Clients
 
 | Platform | Client | Notes |
 | --- | --- | --- |
-| **Android** | [clash-android](https://github.com/rust-proxy/clash-android) | Built on `clash-ffi` with VPN `fd://` TUN and TProxy support |
+| **Android** | [clash-android](https://github.com/rust-proxy/clash-android) | **Proof of concept (PoC)**; built on `clash-ffi` with VPN `fd://` TUN and TProxy support |
 | **iOS / iPadOS** | [ChocLite](https://apps.apple.com/app/id6467517938) | Official iOS client built on ClashRS ([TestFlight Beta](https://testflight.apple.com/join/cLy4Ub5C)) |
 
 ## Built-in & External Web Dashboard
