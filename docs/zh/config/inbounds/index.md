@@ -1,0 +1,65 @@
+# 入站监听概览
+
+入站监听器负责接收本地或远端客户端连接，并将流量交由 ClashRS 路由调度器分发。ClashRS 支持五种入站配置方式：
+
+1. **顶层端口简写**（`port`、`socks-port`、`mixed-port`、`redir-port`、`tproxy-port`）
+2. **显式命名 `listeners`**：支持多协议、多端口与细粒度控制
+3. **顶层 `tunnels`**：固定目标的 TCP / UDP 端口转发
+4. **`inbound-providers`**：从本地文件或 HTTP 远程动态加载入站列表
+5. **[`tun`](../tun.md)**：跨平台三层虚拟网卡透明代理
+
+## 顶层端口简写映射
+
+顶层端口简写字段（类型 [`Port`](../types.md#port)）会自动转换为命名监听器，并继承顶层 `bind-address`、`allow-lan` 与 `routing-mark`：
+
+| 顶层键名 | 别名 | 生成监听器名 | 入站类型 | 隐式默认参数 | 所需特性 |
+| --- | --- | --- | --- | --- | --- |
+| `port` | `http_port` | `HTTP-IN` | `http` | — | 内置 |
+| `socks-port` | — | `SOCKS-IN` | `socks` | `udp: true` | 内置 |
+| `mixed-port` | — | `MIXED-IN` | `mixed` | `udp: true` | 内置 |
+| `redir-port` | — | `REDIR-IN` | `redir` | — | `redir`（`standard`） |
+| `tproxy-port` | — | `TPROXY-IN` | `tproxy` | `udp: true`、`dns-hijack: true` | `tproxy`（`standard`） |
+
+当 `bind-address` 保持默认值（`0.0.0.0`）且顶层 `ipv6: true` 时，顶层端口简写会自动升级为双栈 `::`。
+
+## 支持的 `listeners` 类型
+
+| 类型 | 传输协议 | 平台 / 编译特性 | 详细文档 |
+| --- | --- | --- | --- |
+| `http` | TCP | 全平台 / 内置 | [HTTP 与 Mixed](http.md) |
+| `mixed` | TCP + SOCKS5 UDP | 全平台 / 内置 | [HTTP 与 Mixed](http.md) |
+| `socks` | TCP + UDP（`UDP_ASSOCIATE`） | 全平台 / 内置 | [SOCKS5](socks.md) |
+| `tproxy`（或 `t-proxy`） | TCP + UDP | Linux、Android / `tproxy` | [透明代理](transparent.md) |
+| `redir` | TCP | Linux / `redir` | [透明代理](transparent.md) |
+| `tunnel` | TCP / UDP | 全平台 / 内置 | [端口转发（Tunnel）](tunnel.md) |
+| `shadowsocks` | TCP + UDP | 全平台 / `shadowsocks` | [协议入站](protocols.md) |
+| `anytls` | TCP + UoT v2 | 全平台 / 内置 | [协议入站](protocols.md) |
+| `hysteria2` | QUIC（UDP） | 全平台 / 内置 | [协议入站](protocols.md) |
+
+## `listeners` 通用字段
+
+`listeners` 中的每一项均包含以下公共字段：
+
+| YAML 键名 | 类型 | 必填 | 默认值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `name` | `string` | 是 | — | 监听器名称。 |
+| `type` | `string` | 是 | — | 入站类型（见上表）。 |
+| `listen` | [`BindAddress`](../types.md#bindaddress) | 是 | — | 监听 IP（支持 `*`、`localhost`、`::`、`[::]` 或具体 IP）。 |
+| `port` | `u16` | 是 | — | 监听端口（须为整数）。 |
+| `allow-lan` | `bool` | 否 | `false` | 是否允许非本机地址接入（注意 `tunnel` 与 `tproxy` 当前未在 accept 阶段校验此项）。 |
+| `fw-mark` | [`SocketMark`](../types.md#socketmark) | 否 | 无 | Linux / Android 路由标记（写入 `Session.so_mark`）。 |
+
+```yaml
+listeners:
+  - name: local-mixed
+    type: mixed
+    listen: 127.0.0.1
+    port: 7890
+    allow-lan: false
+```
+
+### 去重与认证规则
+
+- **加载优先级**：先注册 `listeners`，再注册 `tunnels`，最后注册顶层端口简写。完全相同的条目会记录警告并去重（注意 `name` 参与判等，不同名称绑定同一端口会在监听时冲突）。
+- **全局 `authentication`**：顶层 `authentication: ["user:pass"]` 统一作用于 `http`、`socks` 和 `mixed` 入站（含顶层简写与 `listeners[]`）。协议入站（`shadowsocks`、`anytls`、`hysteria2`）各自使用自身的 `password` / `users` 进行认证。
+- **多用户热更新**：`shadowsocks`、`anytls` 与 `hysteria2` 通过 `inbound-providers` 更新 `users` 时支持原地热更新，无需重启监听端口。详见 [提供者（Providers）](../providers.md#inbound-providers)。

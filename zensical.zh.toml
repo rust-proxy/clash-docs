@@ -8,10 +8,41 @@ repo_url = "https://github.com/Watfaq/clash-rs"
 edit_uri = "https://github.com/Watfaq-legacy/docs/edit/master/docs/zh/"
 nav = [
   { "概览" = "index.md" },
-  { "快速开始" = "quick-start.md" },
+  { "快速开始" = [
+    "quick-start/index.md",
+    { "命令行与环境变量" = "quick-start/cli.md" },
+    { "图形客户端与面板" = "quick-start/gui.md" },
+  ] },
   { "配置" = [
-    { "入站监听" = "config/inbounds.md" },
+    "config/index.md",
+    { "通用类型与传输层" = "config/types.md" },
+    { "DNS 解析与服务" = "config/dns.md" },
+    { "TUN 虚拟网卡" = "config/tun.md" },
+    { "入站监听" = [
+      "config/inbounds/index.md",
+      { "HTTP 与 Mixed" = "config/inbounds/http.md" },
+      { "SOCKS5" = "config/inbounds/socks.md" },
+      { "透明代理（TProxy / Redir）" = "config/inbounds/transparent.md" },
+      { "端口转发（Tunnel）" = "config/inbounds/tunnel.md" },
+      { "协议入站（SS / AnyTLS / Hysteria2）" = "config/inbounds/protocols.md" },
+    ] },
+    { "出站代理" = [
+      "config/outbounds/index.md",
+      { "Shadowsocks" = "config/outbounds/shadowsocks.md" },
+      { "Trojan / VMess / VLESS" = "config/outbounds/v2ray.md" },
+      { "TUIC" = "config/outbounds/tuic.md" },
+      { "Hysteria2 与 ShadowQUIC" = "config/outbounds/quic.md" },
+      { "AnyTLS / Naive / SOCKS5" = "config/outbounds/tls-socks.md" },
+      { "WireGuard / SSH / Tailscale / Tor" = "config/outbounds/vpn.md" },
+    ] },
+    { "代理组" = "config/proxy-groups.md" },
+    { "路由规则" = "config/rules.md" },
+    { "提供者（Providers）" = "config/providers.md" },
     { "完整示例" = "config/full.md" },
+  ] },
+  { "进阶指南" = [
+    { "Mihomo 兼容与安全路径" = "guides/compatibility.md" },
+    { "REST API 与外部控制" = "guides/api.md" },
   ] },
 ]
 
@@ -21,8 +52,9 @@ custom_dir = "overrides"
 logo = "assets/images/clashrs.png"
 favicon = "assets/images/clashrs.png"
 features = [
-  "navigation.tracking", "navigation.path", "navigation.top", "navigation.tabs",
-  "navigation.sections", "search.highlight", "content.action.edit",
+  "navigation.tracking", "navigation.path", "navigation.indexes",
+  "navigation.top", "navigation.tabs", "navigation.sections",
+  "search.suggest", "search.highlight", "content.action.edit",
   "content.code.copy", "content.code.annotate", "content.tabs.link",
 ]
 
@@ -40,8 +72,15 @@ toggle = { icon = "lucide/sun", name = "切换到浅色模式" }
 
 [project.markdown_extensions.tables]
 [project.markdown_extensions.admonition]
+[project.markdown_extensions.attr_list]
+[project.markdown_extensions.def_list]
+[project.markdown_extensions.toc]
+permalink = true
 [project.markdown_extensions."pymdownx.details"]
 [project.markdown_extensions."pymdownx.superfences"]
+[project.markdown_extensions."pymdownx.inlinehilite"]
+[project.markdown_extensions."pymdownx.tabbed"]
+alternate_style = true
 [project.markdown_extensions."pymdownx.highlight"]
 anchor_linenums = true
 line_spans = "__span"

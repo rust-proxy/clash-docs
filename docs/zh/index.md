@@ -1,11 +1,45 @@
-# ClashRS 用户手册
+---
+hide:
+  - toc
+  - navigation
+---
 
-ClashRS 是用 Rust 编写的规则代理。它可以为应用程序提供 HTTP 和 SOCKS 代理，也可以通过 TUN 设备接管网络流量。
+# 欢迎使用 ClashRS 用户文档
 
-- [快速开始](quick-start.md)介绍如何启动本地代理或使用图形界面。
-- [入站监听](config/inbounds.md)介绍如何配置接收连接的端口和地址。
-- [完整配置示例](config/full.md)展示 DNS、出站代理和路由规则如何配合使用。
+**ClashRS** 是一款使用 Rust 编写的高性能、基于规则的网络代理核心。它支持多协议入站与出站代理、内置防污染 DNS、跨平台 TUN 虚拟网卡与透明代理、动态远程节点/规则加载，以及完整的外部控制 API。
 
-## 功能
+!!! info "文档版本基线"
+    本文档基于 **ClashRS v0.10.x**（`Watfaq/clash-rs`）源码核实编写，完整涵盖 Mihomo 兼容模式、`--service-mode` 安全路径限制、多协议监听器及当前支持的全部入站与出站协议。
 
-ClashRS 可以按来源、目的地址、域名或 GeoIP 分流，也可以加载远程代理和规则。DNS 解析支持 UDP、TCP、DoH 和 DoT。出站协议包括 Shadowsocks、Trojan 和 VMess，并支持分布式追踪。详见[项目功能列表](https://github.com/Watfaq/clash-rs#-features)。
+## 核心特性
+
+- **灵活的流量路由**：支持 18 类路由规则（域名、正则、GeoIP、GeoSite、CIDR、端口范围、进程名/路径、入站类型/用户、`AND`/`OR`/`NOT` 逻辑组合及 `yaml`/`text`/`mrs` 规则集），支持 `no-resolve` 与按规则绑定出站网卡 `interface=<iface>`。
+- **内置防污染 DNS**：支持 UDP、TCP、DoT、DoH 及 DHCP 上游，本地可同时监听 UDP/TCP/DoT/DoH/DoH3；支持 Fake-IP、`fallback-filter`、域名分流策略（`nameserver-policy`）、EDNS Client Subnet 与 `respect-rules`。
+- **丰富的入站模式**：支持 HTTP、SOCKS5、Mixed、Shadowsocks（含 SS2022 多用户）、AnyTLS、Hysteria2、Tunnel 固定端口转发、Linux/Android TProxy、Linux Redir 及跨平台 TUN。
+- **16 种出站协议**：支持 Direct、Reject、Shadowsocks / SS2022（含 obfs / v2ray-plugin / ShadowTLS）、SOCKS5、AnyTLS、Trojan、VMess、VLESS（含 REALITY 与 XTLS Vision）、WireGuard、TUIC v5、Hysteria2、Naive（Cronet）、ShadowQUIC、SSH、Tailscale 与 Tor。
+- **多策略代理组与热重载提供者**：支持 `select`、`url-test`（含熔断器、自适应容差与手动锁定）、`fallback`、`load-balance`、`relay` 与 `smart` 智能选路组，支持 HTTP/File/Inline 提供者与本地文件自动热更新。
+- **外部控制与平滑迁移**：支持 TCP、Unix Domain Socket 与 Windows Named Pipe 控制接口、内置 Web 面板，以及 Mihomo 兼容模式（`--compatibility`）。
+
+## 平台支持
+
+| 平台 | 运行支持 | 说明 |
+| --- | --- | --- |
+| **Linux** | 完整支持（CLI、TUN、TProxy、Redir） | 支持策略路由（`route-table`）与 `SO_MARK` 防环 |
+| **Windows** | 完整支持（CLI、GUI、Wintun TUN） | TUN 需管理员权限；支持外置 `wintun.dll` 或 `--features wintun-embed` 与 WFP `strict-route` |
+| **macOS** | 完整支持（CLI、GUI、`utun` TUN） | 支持 `utun*` 设备及 Apple XCFramework 构建 |
+| **FreeBSD** | CLI、TUN | 通过 `setfib` 多路由表（FIB）实现防环 |
+| **Android** | FFI / TUN（`fd://`） / TProxy | 官方客户端：[clash-android](https://github.com/rust-proxy/clash-android) |
+| **iOS / iPadOS** | FFI / TUN（`fd://`） | 官方客户端：[ChocLite](https://apps.apple.com/app/id6467517938) |
+
+## 文档导览
+
+- **初次上手？** 请阅读 [快速开始](quick-start/index.md)、[命令行与环境变量](quick-start/cli.md) 或 [图形客户端与面板](quick-start/gui.md)。
+- **编写配置文件？** 请查阅 [基础配置](config/index.md)、[DNS 解析与服务](config/dns.md)、[TUN 虚拟网卡](config/tun.md)、[入站代理](config/inbounds/index.md)、[出站代理](config/outbounds/index.md)、[代理组](config/proxy-groups.md)、[路由规则](config/rules.md) 与 [完整配置示例](config/full.md)。
+- **从 Mihomo 迁移或对接控制面板？** 请参阅 [Mihomo 兼容与安全路径](guides/compatibility.md) 与 [REST API 与外部控制](guides/api.md)。
+
+## 相关链接
+
+- 源码仓库：[Watfaq/clash-rs](https://github.com/Watfaq/clash-rs)
+- 版本发布：[GitHub Releases](https://github.com/Watfaq/clash-rs/releases)
+- 容器镜像：[ghcr.io/watfaq/clash-rs](https://github.com/Watfaq/clash-rs/pkgs/container/clash-rs)
+- 交流社区：[Telegram 用户群](https://t.me/thisisnotclash)
