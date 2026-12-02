@@ -1,0 +1,164 @@
+# 优雅关闭（Graceful Shutdown）
+
+在 ClashRS 中，优雅关闭不仅仅用于响应 `Ctrl+C` 或 `SIGTERM` 退出进程，同一套机制还直接支撑着：
+
+- **配置热重载（`PUT /configs`）**：旧监听器、TUN 虚拟网卡、DNS 服务，以及（控制器配置变化时的）REST API 服务必须先停止并释放端口与系统路由，新实例才能无冲突地接管；
+- **Provider 动态更新**：被移除或替换的动态入站监听器与本地文件监视器需要即时停止；
+- **嵌入式与 FFI 生命周期**：`start_scaffold_instance` 与 `clash-ffi` 的 `clash_shutdown()` 允许集成测试或移动端 VPN 扩展在不终止宿主进程的前提下干净停机。
+
+ClashRS 以 [`tokio_util::sync::CancellationToken`](https://docs.rs/tokio-util/latest/tokio_util/sync/struct.CancellationToken.html) 作为协作式取消的核心原语。
+
+## 三阶段关闭模型
+
+每个长生命周期子系统都应遵循明确的三阶段关闭流程：
+
+```text
+1. 发信号（Signal） ──►  cancel_token.cancel()
+2. 等排空（Drain）  ──►  await 任务 JoinHandle（必要时附带有限超时）
+3. 清资源（Cleanup）──►  释放操作系统资源（路由表、WFP 策略、IPC 套接字、锁）
+```
+
+跳过第 2 阶段（调用 `cancel()` 后立即返回）是热重载偶发失败和 `EADDRINUSE` 端口冲突的常见根源——旧监听套接字或 TUN 网卡可能尚未真正关闭，新配置就已经尝试绑定。
+
+## `CancellationToken` 层级树
+
+`CancellationToken` 支持通过 `child_token()` 构成父子树：
+
+- 取消**父令牌**会自动级联取消所有子令牌；
+- 取消**子令牌**仅影响该子系统及其下属任务，不影响进程其他部分。
+
+在 `clash-lib/src/lib.rs` 的 `start_with_overrides` 中，根 `shutdown_token` 会按职责向下派生子令牌：
+
+```text
+shutdown_token（由 Ctrl+C、clash_lib::shutdown() 或调用方触发）
+├── api_runner_token          （进程退出或控制器配置变更时取消）
+├── reload_token              （热重载后新 ApiRunner 的父令牌）
+└── components_token          （每代 RuntimeComponents 独立持有）
+    ├── inbound_manager_token
+    └── dns_listener_token
+```
+
+!!! tip "在早退路径上使用 `drop_guard()`"
+    当某个任务或守卫结构体拥有一个“无论正常返回、提前 `?` 出错还是发生 panic 都必须取消”的 `CancellationToken` 时，可保存 `let _guard = token.clone().drop_guard();`，利用 `Drop` 自动触发 `cancel()`。
+
+## ClashRS 组件关闭机制剖析
+
+### 1. 顶层入口（`clash-lib/src/lib.rs` 与 `clash-ffi`）
+
+ClashRS 提供两种生命周期接入方式：
+
+- **进程全局模式（`start_scaffold` / `start_scaffold_with_overrides`）**：将根 `CancellationToken` 注册到全局静态 `SHUTDOWN_TOKEN`，从而支持其他线程通过 `clash_lib::shutdown()`（及 FFI `clash_shutdown()`）触发停机。主协程等待退出信号：
+
+    ```rust
+    tokio::select! {
+        result = tokio::signal::ctrl_c() => { result.map_err(Error::Io)?; }
+        _ = shutdown_token.cancelled() => {}
+    }
+    ```
+
+- **独立实例模式（`start_scaffold_instance`）**：直接返回 `(std::thread::JoinHandle<()>, CancellationToken)`，不接触全局注册表。编写集成测试或在单进程内嵌入多个实例时应优先采用该接口，避免实例间相互干扰。
+
+### 2. `Runner` Trait
+
+后台服务统一实现 `clash_lib::runner::Runner`（`clash-lib/src/runner.rs`）：
+
+```rust
+pub trait Runner: Send + Sync {
+    /// Start running the runner in background.
+    fn run_async(&self);
+    /// Signal the runner to shutdown.
+    fn shutdown(&self);
+    /// Wait for the runner to finish.
+    fn join(&self) -> BoxFuture<'_, Result<(), crate::Error>>;
+}
+```
+
+以 `ApiRunner`（`clash-lib/src/app/api/runner.rs`）为例，它完整实现了“取消信号 + 等待任务退出”的闭环：
+
+```rust
+// 在 run_async() 内部：
+let result = tokio::select! {
+    Some(result) = futures::future::OptionFuture::from(tcp_fut) => result,
+    Some(result) = futures::future::OptionFuture::from(ipc_fut) => result,
+    _ = cancellation_token.cancelled() => {
+        info!("API server closed");
+        Ok(())
+    }
+};
+// 将生成的 JoinHandle 存入 self.task_handle。
+
+// 关闭与等待：
+fn shutdown(&self) {
+    info!("Shutting down API server");
+    self.cancellation_token.cancel();
+}
+
+fn join(&self) -> BoxFuture<'_, Result<(), crate::Error>> {
+    Box::pin(async move {
+        let handle = self.task_handle.lock().unwrap().take();
+        if let Some(h) = handle {
+            let _ = h.await;
+        }
+        Ok(())
+    })
+}
+```
+
+当 `PUT /configs` 修改了控制器监听地址时，`lib.rs` 会先执行 `api_runner.shutdown(); let _ = api_runner.join().await;`，确保旧 TCP 端口或 Unix Domain Socket / Windows Named Pipe 彻底释放后再启动新实例。
+
+### 3. 有序释放系统资源（`TunRunner`）
+
+`clash-lib/src/proxy/tun/runner.rs` 展示了为什么必须先等待任务退出再清理系统资源：
+
+```rust
+async fn stop_running(&self, running: &mut Option<RunningTun>) {
+    if let Some(RunningTun { cancel, task }) = running.take() {
+        cancel.cancel();
+        let _ = task.await;
+        if let Err(e) = routes::maybe_routes_clean_up(&self.cfg) {
+            error!("failed to clean up routes: {e}");
+        }
+    }
+}
+```
+
+其严格顺序如下：
+
+1. `cancel.cancel()` 让 `run(...)` 中的 `tokio::select!` 退出，进而丢弃任务持有的 TUN 设备句柄、协议栈循环以及 Windows 下的 WFP `_policy` 守卫；
+2. `task.await` 确保任务已经彻底完成上述句柄释放；
+3. 最后再调用 `routes::maybe_routes_clean_up` 清理系统路由表，避免与正在收发的包循环产生竞争。
+
+### 4. 数据面会话的限时尽最大努力关闭
+
+网络对端并不会总是及时响应关闭。关闭活跃代理流或 UDP 会话时，应为协议层收尾（如 TLS `close_notify` 或 TCP `FIN`）设置**较短的超时上限**，避免无响应的对端拖死停机或重载流程。
+
+例如 `clash-lib/src/app/dispatcher/dispatcher_impl.rs` 在结束 UDP 出站会话时，会先立即丢弃 `remote_forwarder`（让后续数据包立刻触发重连），再给 `remote_w.close()` 一个 1 秒超时窗口：
+
+```rust
+drop(remote_forwarder);
+tokio::spawn(async move {
+    let _ = tokio::time::timeout(Duration::from_secs(1), remote_w.close()).await;
+});
+```
+
+## 常见陷阱
+
+!!! warning "避免空的 `join()` 实现"
+    若某个 `Runner::join()` 不等待后台任务就直接返回 `Ok(())`（部分历史代码仍存在此类写法），调用方就无法确认监听端口是否已真正关闭。新增 `Runner` 或重构旧实现时，应保存 `JoinHandle` 或 `JoinSet`，并在 `join()` 中真正 `.await` 其完成。
+
+!!! warning "优先使用协作式取消，而非盲目 `abort()`"
+    调用 `JoinHandle::abort()` 会在下一个 `.await` 处直接丢弃任务，跳过循环之后的显式清理步骤。应始终以 `CancellationToken` 作为首选关闭信号，让循环自然退出并完成资源释放；仅在以下情况使用 `abort()`（或 `AbortOnDropHandle`）：
+
+    - 纯响应式子任务，其 `Drop` 实现已覆盖全部必要清理；
+    - 优雅关闭超时后的兜底措施。
+
+- **热重载后未挂接父令牌**：在 `start_with_overrides` 或子系统构造中，需确认每代 `RuntimeComponents` 的令牌都正确派生自根 `shutdown_token`（或在主循环退出时显式调用 `stop_listeners()` / `tun_runner.stop()`），避免进程退出时遗留后台监视器或监听器。
+- **阻塞 Tokio 工作线程**：切勿在需要响应取消的任务中执行长耗时同步 I/O 或 `std::thread::sleep`，否则在阻塞返回前 `cancelled()` 永远不会被轮询。
+- **遗漏文件监视器与定时轮询**：持有操作系统句柄的后台任务（如 `providers/fetcher.rs` 中的 `notify` 文件监视器）必须在 `select!` 中监听 `cancel_token.cancelled()`，并在退出时释放 watcher。
+
+## 代码审查清单
+
+- [ ] 新增的长生命周期循环都接收由父作用域 `child_token()` 派生的 `CancellationToken`，并在 `cancelled()` 触发时有序退出。
+- [ ] `shutdown()` 与 `join()` 配合等待监听器与后台任务彻底退出，确保端口、IPC 路径与系统路由已经释放。
+- [ ] 协议关闭 / 排空逻辑带有明确超时上限，不会被无响应的远端对端卡死。
+- [ ] 进程退出与配置热重载两条路径均无任务泄漏或残留路由（尽量补充启动-停止或重载测试验证）。

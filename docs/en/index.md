@@ -28,7 +28,7 @@ hide:
 | **Windows** | Full (CLI, GUI, Wintun TUN) | Run TUN as Administrator; supports `wintun.dll` or `--features wintun-embed` and WFP `strict-route` |
 | **macOS** | Full (CLI, GUI, `utun` TUN) | Supports `utun*` devices and XCFramework builds |
 | **FreeBSD** | CLI, TUN | Multi-FIB routing via `setfib` |
-| **Android** | FFI / TUN (`fd://`) / TProxy | Official client: [clash-android](https://github.com/rust-proxy/clash-android) |
+| **Android** | FFI / TUN (`fd://`) / TProxy | Official client: [clash-android](https://github.com/rust-proxy/clash-android) (proof of concept) |
 | **iOS / iPadOS** | FFI / TUN (`fd://`) | Official client: [ChocLite](https://apps.apple.com/app/id6467517938) |
 
 ## Quick Navigation
@@ -36,6 +36,7 @@ hide:
 - **New to ClashRS?** Start with [Quick Start](quick-start/index.md), [CLI & Environment](quick-start/cli.md), or [GUI & Clients](quick-start/gui.md).
 - **Writing a config file?** Read [General Configuration](config/index.md), [DNS](config/dns.md), [TUN](config/tun.md), [Inbounds](config/inbounds/index.md), [Outbounds](config/outbounds/index.md), [Proxy Groups](config/proxy-groups.md), [Routing Rules](config/rules.md), and [Full Example](config/full.md).
 - **Migrating from Mihomo or integrating a dashboard?** See [Mihomo Compatibility & Safe Paths](guides/compatibility.md) and [REST API & Controller](guides/api.md).
+- **Contributing to ClashRS?** Read the [Developer Guide](development/index.md) covering [Cancellation Safety](development/cancellation-safety.md), [Graceful Shutdown](development/graceful-shutdown.md), [Structured Concurrency](development/structured-concurrency.md), and [Error Handling](development/error-handling.md).
 
 ## Links
 

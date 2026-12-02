@@ -28,7 +28,7 @@ hide:
 | **Windows** | 完整支持（CLI、GUI、Wintun TUN） | TUN 需管理员权限；支持外置 `wintun.dll` 或 `--features wintun-embed` 与 WFP `strict-route` |
 | **macOS** | 完整支持（CLI、GUI、`utun` TUN） | 支持 `utun*` 设备及 Apple XCFramework 构建 |
 | **FreeBSD** | CLI、TUN | 通过 `setfib` 多路由表（FIB）实现防环 |
-| **Android** | FFI / TUN（`fd://`） / TProxy | 官方客户端：[clash-android](https://github.com/rust-proxy/clash-android) |
+| **Android** | FFI / TUN（`fd://`） / TProxy | 官方客户端：[clash-android](https://github.com/rust-proxy/clash-android)（概念验证阶段） |
 | **iOS / iPadOS** | FFI / TUN（`fd://`） | 官方客户端：[ChocLite](https://apps.apple.com/app/id6467517938) |
 
 ## 文档导览
@@ -36,6 +36,7 @@ hide:
 - **初次上手？** 请阅读 [快速开始](quick-start/index.md)、[命令行与环境变量](quick-start/cli.md) 或 [图形客户端与面板](quick-start/gui.md)。
 - **编写配置文件？** 请查阅 [基础配置](config/index.md)、[DNS 解析与服务](config/dns.md)、[TUN 虚拟网卡](config/tun.md)、[入站代理](config/inbounds/index.md)、[出站代理](config/outbounds/index.md)、[代理组](config/proxy-groups.md)、[路由规则](config/rules.md) 与 [完整配置示例](config/full.md)。
 - **从 Mihomo 迁移或对接控制面板？** 请参阅 [Mihomo 兼容与安全路径](guides/compatibility.md) 与 [REST API 与外部控制](guides/api.md)。
+- **参与 ClashRS 开发？** 请阅读 [开发指南](development/index.md)，涵盖 [取消安全性](development/cancellation-safety.md)、[优雅关闭](development/graceful-shutdown.md)、[结构化并发](development/structured-concurrency.md) 与 [错误处理](development/error-handling.md)。
 
 ## 相关链接
 
