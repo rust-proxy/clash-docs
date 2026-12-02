@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{# Keep the language menu and hreflang metadata on the current article. #}
+{% set localized = namespace(links=[]) %}
+{% for alt in config.extra.alternate %}
+  {% set localized.links = localized.links + [dict(alt, link=alt.link ~ (page.url | default("", true)))] %}
+{% endfor %}
+{% set config = dict(config, extra=dict(config.extra, alternate=localized.links)) %}

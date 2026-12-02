@@ -1,3 +1,2 @@
-mkdocs-material
-mkdocs-minify-plugin
-mkdocs-static-i18n 
+zensical==0.1.4
+tzdata; sys_platform == "win32"
