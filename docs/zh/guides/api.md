@@ -1,0 +1,119 @@
+# REST API 与外部控制
+
+ClashRS 通过 TCP 和/或本地 IPC（Unix Domain Socket / Windows Named Pipe）提供兼容 Clash 生态的 HTTP 与 WebSocket 控制接口。
+
+## 监听方式、鉴权与安全策略
+
+### TCP 监听（`external-controller`）
+
+- 以冒号开头的地址（如 `:9090`）会自动补全为 `127.0.0.1:9090`。
+- **非回环地址强制安全检查**：监听任何非本机回环地址（如 `0.0.0.0:9090`）时，**必须同时设置**非空 `secret` 和 CORS 允许来源（`external-controller-cors` 或 `cors-allow-origins`），否则控制接口会拒绝启动。
+- **鉴权**：配置非空 `secret` 后，HTTP 请求需携带 `Authorization: Bearer <secret>`，WebSocket 握手亦支持 `?token=<secret>`。`/ui`、`/ui/*` 以及带 `Origin` 头的 `OPTIONS` 预检请求免鉴权。
+- **CORS**：允许方法为 `GET`、`POST`、`PUT`、`PATCH`（注意：当前未包含 `DELETE`），允许请求头 `Authorization` 与 `Content-Type`，默认开启 `allow-private-network: true`。
+
+### IPC 监听（`external-controller-ipc` / `--controller-ipc`）
+
+- **Unix**：Unix Domain Socket（自动创建父目录，绑定前自动清理同名旧 socket 文件）。
+- **Windows**：Named Pipe（如 `\\.\pipe\clash-rs`），通过 SDDL 安全描述符控制访问权限（`--controller-pipe-sddl` 或 `LISTEN_NAMEDPIPE_SDDL`，默认 `D:(A;;GRGW;;;BU)(A;;GRGW;;;SY)`）。
+- **无 Token 鉴权**：IPC 依赖操作系统文件/管道权限，不使用 `secret`。
+- 可与 TCP 控制器同时启用。
+
+### WebSocket 路径自动重写
+
+凡携带 WebSocket 升级头（`Connection: upgrade` 与 `Upgrade: websocket`）且路径不以 `/ws` 开头的请求，中间件会自动在内部重写为 `/ws<path>` 并保留查询参数。因此客户端直接连接 `/connections` 或 `/ws/connections` 均可正常工作。
+
+---
+
+## 接口完整参考
+
+### 系统与 Web 面板
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| `GET` | `/` | 欢迎/存活接口，返回 `{"hello": "clash-rs"}`。 |
+| `GET` | `/version` | 返回 `{"version": "<version>", "meta": false}`（非空时附带 `commit`）。 |
+| `POST` | `/restart` | 1 秒后重启进程（保留原命令行参数与环境变量），返回 `{"status": "ok"}`。**`--service-mode` 下返回 `409 Conflict` 拒绝重启。** |
+| `GET` | `/ui`、`/ui/`、`/ui/{*path}` | 提供 `external-ui` 静态资源；未配置或为空时回退至内置面板（`dashboard` 特性）。免鉴权。 |
+
+### 配置与 GeoData
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| `GET` | `/configs` | 获取当前运行配置摘要（含端口、`bind-address`、`mode`、`log-level`、`ipv6`、`unified-delay`、`allow-lan`、`listeners`、`lan-ips`、`dns-listen`）。 |
+| `PUT` | `/configs` | 全量重载配置。JSON 体 `{"path"?: string, "payload"?: string}`：提供 `payload` 时直接解析 YAML；否则若 `path` 非空经 `SafePaths` 校验后加载；均为空时重载启动配置文件。成功返回 `204 No Content`。 |
+| `PATCH` | `/configs` | 运行时局部修改 `port`、`socks-port`、`redir-port`、`tproxy-port`、`mixed-port`、`bind-address`、`mode`、`log-level`、`ipv6`、`unified-delay`、`allow-lan`；修改端口/绑定地址会自动重启入站监听器。返回 `202 Accepted`。 |
+| `POST` | `/configs/geo` | 在线更新 GeoData（Country MMDB / ASN MMDB / GeoSite；60 秒超时，原子替换与回滚）并清空 DNS 缓存。返回 `204 No Content`。 |
+| `POST` | `/upgrade/geo` | `POST /configs/geo` 的 Mihomo 兼容别名。 |
+
+### 代理与代理组
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| `GET` | `/proxies` | 获取所有代理与代理组（`{"proxies": {...}}`）。 |
+| `GET` | `/proxies/{name}` | 获取单个代理或代理组详情（不存在返回 `404`）。 |
+| `PUT` | `/proxies/{name}` | 切换 `select` 组选中节点（或锁定/解锁 `url-test` 组）。请求体 `{"name": "<target>"}`；开启 `profile.store-selected` 时自动持久化。返回 `202 Accepted`。 |
+| `GET` | `/proxies/{name}/delay` | 单节点/代理组测速。必填参数：`?url=<test_url>&timeout=<ms>`。返回 `{"delay": <ms>, "overall": <ms>}`。 |
+| `GET` | `/group` | 获取所有代理组列表（`{"proxies": [...]}`）。 |
+| `GET` | `/group/{name}` | 获取单个代理组详情（非组或不存在返回 `404`）。 |
+| `GET` | `/group/{name}/delay` | 对指定代理组及其所有成员测速。必填参数：`?url=<test_url>&timeout=<ms>`。返回 `{"<group_name>": <ms>}`。 |
+
+### 提供者（Providers）
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| `GET` | `/providers/proxies` | 获取所有代理提供者（`{"providers": {...}}`）。 |
+| `GET` | `/providers/proxies/{provider}` | 获取单个代理提供者详情。 |
+| `PUT` | `/providers/proxies/{provider}` | 触发刷新指定代理提供者（`202 Accepted`）。 |
+| `GET` | `/providers/proxies/{provider}/healthcheck` | 触发指定代理提供者健康检查（`202 Accepted`）。 |
+| `GET` | `/providers/proxies/{provider}/{proxy}` | 获取提供者中单个节点详情。 |
+| `GET` | `/providers/proxies/{provider}/{proxy}/healthcheck` | 对提供者中单个节点测速（`?url=...&timeout=...`）。 |
+| `GET` | `/providers/rules` | 获取所有规则提供者（`{"providers": {...}}`）。 |
+| `GET` | `/providers/rules/{provider}` | 获取单个规则提供者详情。 |
+| `PUT` | `/providers/rules/{provider}` | 触发刷新规则提供者（`202 Accepted`）。 |
+| `GET` | `/providers/rules/{provider}/rules` | **ClashRS 扩展接口**：返回该规则提供者的前 500 条规则（`{"rules": [...]}`）。 |
+| `GET` | `/providers/rules/{provider}/match` | **ClashRS 扩展接口**：测试 `?target=<host:port>` 是否命中该规则提供者（`{"match": <bool>}`）。 |
+
+### 规则、连接、流聚合与监控
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| `GET` | `/rules` | 获取当前全部路由规则（`{"rules": [...]}`）。 |
+| `GET` | `/connections` | HTTP 返回当前活跃连接快照；WebSocket 升级后按周期推送快照（可选 `?interval=<secs>`，默认 `1`）。 |
+| `DELETE` | `/connections` | 关闭所有活跃连接。 |
+| `DELETE` | `/connections/{id}` | 按 UUID 关闭单个连接。 |
+| `GET` | `/flows` | **ClashRS 扩展接口**：按 `(dst_host, dst_port, protocol)` 聚合流统计。参数：`?top=<1..=500>`（默认 `20`）、`?include_closed=<bool>`（默认 `true`）；WebSocket 升级支持 `?interval=<secs>`（默认 `5`）。 |
+| `GET` | `/memory` | HTTP 返回 `{"inuse": <bytes>, "oslimit": <bytes>}`；WebSocket 周期推送（可选 `?interval=<secs>`，默认 `1`；WS 路径下 `oslimit` 固定 `0`）。 |
+| `GET`（WS） | `/traffic`（或 `/ws/traffic`） | WebSocket 每秒推送实时速率 `{"up": <B/s>, "down": <B/s>}`。 |
+| `GET`（WS） | `/logs`（或 `/ws/logs`） | WebSocket 推送实时 `LogEvent` JSON 日志流。 |
+| `GET` | `/user-stats` | **ClashRS 扩展接口**：返回并清零自上次调用以来按 `inboundUser` 累计的流量（`{"<user>": {"upload": <bytes>, "download": <bytes>}}`）。 |
+
+### 缓存与 DNS
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| `POST` | `/cache/fakeip/flush` | 清空 Fake-IP 映射缓存（未开启 Fake-IP 返回 `400`，成功返回 `204`）。 |
+| `POST` | `/cache/dns/flush` | 清空 DNS 响应缓存（`204 No Content`）。 |
+| `GET` | `/dns/query` | 调用内置 DNS 解析器查询（系统解析器模式下返回 `400`）。必填参数：`?name=<domain>&type=<RRType>`（无效 `type` 回退 `A`），返回 DoH JSON 响应。 |
+
+## `curl` 调用示例
+
+```bash
+# 查看版本
+curl -H "Authorization: Bearer change-me" http://127.0.0.1:9090/version
+
+# 运行时切换路由模式
+curl -X PATCH http://127.0.0.1:9090/configs \
+  -H "Authorization: Bearer change-me" \
+  -H "Content-Type: application/json" \
+  -d '{"mode": "global"}'
+
+# 切换 PROXY 代理组选中节点
+curl -X PUT http://127.0.0.1:9090/proxies/PROXY \
+  -H "Authorization: Bearer change-me" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "vless-reality"}'
+
+# 通过 Unix Domain Socket 查询内置 DNS
+curl --unix-socket /tmp/clash-rs.sock \
+  "http://localhost/dns/query?name=example.com&type=A"
+```
