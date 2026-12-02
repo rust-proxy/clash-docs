@@ -1,2 +1,0 @@
-zensical==0.1.4
-tzdata; sys_platform == "win32"
