@@ -83,6 +83,8 @@ Each tool declares `readOnlyHint`; admin tools set `destructiveHint: true`, so c
 | `list_rule_providers`, `match_rule_provider` | read | Rule providers, and whether a domain or IP is in one |
 | `list_connection_failures` | read | Recent failed outbound connects: destination, outbound, rule and error |
 | `suggest_rules` | read | Rule suggestions from recent failures (below) |
+| `audit_config` | read | Config check-up (below) |
+| `check_leaks` | read | DNS and routing leak checks (below) |
 | `select_proxy`, `set_mode`, `close_connections`, `flush_dns_cache`, `update_config`, `update_proxy_provider`, `update_rule_provider` | write | Runtime changes; `update_config` is not written to the config file |
 | `reload_config`, `restart`, `update_geo_databases` | admin | Reload from a file or YAML text, restart the process, refresh geo databases |
 
@@ -91,6 +93,23 @@ Each tool declares `readOnlyHint`; admin tools set `destructiveHint: true`, so c
 ClashRS keeps the last 512 failed outbound connects, TCP and UDP. `suggest_rules` groups them, together with connections that sent data but never received any, by domain suffix and outbound. It returns `DOMAIN-SUFFIX` or `IP-CIDR` rule lines, the target to send them to (a proxy group for traffic that fails through DIRECT, DIRECT for traffic that fails through a proxy), and the index of the rule to insert them above. With `verify: true` it opens one test connection through DIRECT and one through the proxy group, without touching proxy health or delay history.
 
 Suggestions are never applied automatically, and no MCP tool edits the config file: add them to the config and reload. An agent with its own file access, such as Claude Code, can edit the file and call `reload_config` with admin access.
+
+### Config Check-up and Leak Checks
+
+`audit_config` checks the loaded configuration and returns findings, each with a severity (`high`, `medium`, `low`, `info`), an explanation and a suggested fix:
+
+- **Security:** HTTP/SOCKS/mixed listeners open to the LAN without `authentication`, a short secret on a network-facing controller, CORS `*`.
+- **Rules:** no final `MATCH`, rules after `MATCH`, duplicates, and rules hidden by an earlier `DOMAIN-SUFFIX` or `IP-CIDR`.
+- **Proxy groups:** empty or unused groups, health checks more often than every 60 seconds, automatic groups with one member.
+- **DNS and TUN:** TUN without DNS or DNS hijack, TUN that routes nothing, strict route off, `ipv6` and `dns.ipv6` set differently.
+
+`check_leaks` looks for traffic that escapes the proxy:
+
+- `GEOIP` and `IP-CIDR` rules without `no-resolve`, which make domains that end up on a proxy resolve with your local DNS first.
+- Plain-text nameservers outside the proxy.
+- DNS, or IPv6 on a machine with a global IPv6 address, that bypasses TUN.
+
+With `probe: true` it also compares the public IP seen through DIRECT and through the proxy (the final `MATCH` target, or `via`), using `api.ipify.org`. It also shows which resolver reaches authoritative DNS, using `whoami.akamai.net`. Neither tool changes anything.
 
 ## AI Assistant in the Dashboard
 

@@ -83,6 +83,8 @@ claude mcp add --transport http clash-rs http://127.0.0.1:9090/mcp
 | `list_rule_providers`、`match_rule_provider` | 读取 | 规则 Provider，以及某个域名或 IP 是否在其中 |
 | `list_connection_failures` | 读取 | 最近失败的出站连接：目标、出站、规则与错误 |
 | `suggest_rules` | 读取 | 根据最近的失败推荐规则（见下文） |
+| `audit_config` | 读取 | 配置体检（见下文） |
+| `check_leaks` | 读取 | DNS 与路由泄露检测（见下文） |
 | `select_proxy`、`set_mode`、`close_connections`、`flush_dns_cache`、`update_config`、`update_proxy_provider`、`update_rule_provider` | 写入 | 运行时修改；`update_config` 不会写回配置文件 |
 | `reload_config`、`restart`、`update_geo_databases` | 管理 | 从文件或 YAML 文本重新加载配置、重启进程、更新地理数据库 |
 
@@ -91,6 +93,23 @@ claude mcp add --transport http clash-rs http://127.0.0.1:9090/mcp
 ClashRS 会保留最近 512 次失败的出站连接（TCP 和 UDP）。`suggest_rules` 将这些失败，以及发送了数据却始终没有收到响应的连接，按域名后缀和出站分组，返回 `DOMAIN-SUFFIX` 或 `IP-CIDR` 规则行、建议的目标（经 DIRECT 失败的流量建议走代理组，经代理失败的建议走 DIRECT），以及应插入到哪条规则之前。设置 `verify: true` 时，会分别经 DIRECT 和代理组各发起一次测试连接，不影响代理的健康状态和延迟记录。
 
 推荐结果不会自动生效，也没有可修改配置文件的 MCP 工具：请将其加入配置后重新加载。能自行读写文件的智能体（如 Claude Code）在拥有管理权限时，可以修改文件后调用 `reload_config`。
+
+### 配置体检与泄露检测
+
+`audit_config` 检查当前加载的配置，返回的每条问题都带有严重程度（`high`、`medium`、`low`、`info`）、说明和修复建议：
+
+- **安全：** 对局域网开放却未设置 `authentication` 的 HTTP/SOCKS/mixed 监听；对外监听的控制器使用过短的 secret；CORS 为 `*`。
+- **规则：** 缺少最终的 `MATCH`；`MATCH` 之后的规则；重复规则；被前面的 `DOMAIN-SUFFIX` 或 `IP-CIDR` 覆盖的规则。
+- **代理组：** 空的或未被使用的代理组；健康检查间隔短于 60 秒；只有一个成员的自动选择组。
+- **DNS 与 TUN：** 开启 TUN 但未开启 DNS 或 DNS 劫持；TUN 不路由任何流量；未开启 strict route；`ipv6` 与 `dns.ipv6` 设置不一致。
+
+`check_leaks` 查找绕过代理的流量：
+
+- 未加 `no-resolve` 的 `GEOIP` 和 `IP-CIDR` 规则，会让最终走代理的域名先用本地 DNS 解析。
+- 不经代理的明文 DNS 服务器。
+- 绕过 TUN 的 DNS，以及在有全局 IPv6 地址的机器上绕过 TUN 的 IPv6 流量。
+
+设置 `probe: true` 时，还会通过 `api.ipify.org` 比较经 DIRECT 和经代理（最终 `MATCH` 的目标，或 `via` 指定的代理）看到的公网 IP，并通过 `whoami.akamai.net` 显示实际向权威 DNS 发起查询的解析器。两个工具都不会修改任何配置。
 
 ## 面板中的 AI 助手 { #ai-assistant-in-the-dashboard }
 
