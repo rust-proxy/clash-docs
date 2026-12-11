@@ -1,6 +1,6 @@
 # 开发指南
 
-本节记录 [ClashRS](https://github.com/Watfaq/clash-rs) 工作区（`clash-bin`、`clash-lib`、`clash-dns`、`clash-netstack` 与 `clash-ffi`）遵循的核心工程约定，重点覆盖异步代理内核在高并发、配置热重载与跨平台退出场景下最关键的并发、生命周期与错误处理实践。
+本节记录 [ClashRS](https://github.com/oxi-proxy/clash-rs) 工作区（`clash-bin`、`clash-lib`、`clash-dns`、`clash-netstack` 与 `clash-ffi`）遵循的核心工程约定，重点覆盖异步代理内核在高并发、配置热重载与跨平台退出场景下最关键的并发、生命周期与错误处理实践。
 
 !!! info "工具链与运行时基线"
     ClashRS 使用 **Rust 2024 edition**（Cargo resolver `3`）与 **Tokio** 异步运行时。对于长期运行的多协议代理内核，大多数隐蔽故障都源于 `tokio::select!` 取消、孤儿任务泄漏、热重载半关闭以及丢失根因的错误边界。

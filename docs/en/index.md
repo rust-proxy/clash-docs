@@ -9,7 +9,7 @@ hide:
 **ClashRS** is a high-performance, rule-based network proxy core written in Rust. It lets you route TCP and UDP traffic flexibly across multiple proxy protocols, built-in anti-spoofing DNS, transparent proxying / TUN devices, and dynamic remote providers.
 
 !!! info "Documentation Baseline"
-    This manual reflects **ClashRS v0.10.x** (`Watfaq/clash-rs`), including Mihomo compatibility mode, service-mode safe path enforcement, multi-protocol listeners, and all currently supported inbound and outbound protocols.
+    This manual reflects **ClashRS v0.10.x** (`oxi-proxy/clash-rs`), including Mihomo compatibility mode, service-mode safe path enforcement, multi-protocol listeners, and all currently supported inbound and outbound protocols.
 
 ## Key Features
 
@@ -40,7 +40,7 @@ hide:
 
 ## Links
 
-- Source Repository: [Watfaq/clash-rs](https://github.com/Watfaq/clash-rs)
-- Releases: [GitHub Releases](https://github.com/Watfaq/clash-rs/releases)
-- Container Images: [ghcr.io/watfaq/clash-rs](https://github.com/Watfaq/clash-rs/pkgs/container/clash-rs)
+- Source Repository: [oxi-proxy/clash-rs](https://github.com/oxi-proxy/clash-rs)
+- Releases: [GitHub Releases](https://github.com/oxi-proxy/clash-rs/releases)
+- Container Images: [ghcr.io/oxi-proxy/clash-rs](https://github.com/oxi-proxy/clash-rs/pkgs/container/clash-rs)
 - Community: [Telegram User Group](https://t.me/thisisnotclash)

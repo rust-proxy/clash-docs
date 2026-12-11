@@ -6,7 +6,7 @@
 
 === "下载预编译二进制"
 
-    前往 [GitHub Releases](https://github.com/Watfaq/clash-rs/releases) 下载与操作系统及 CPU 架构匹配的压缩包。
+    前往 [GitHub Releases](https://github.com/oxi-proxy/clash-rs/releases) 下载与操作系统及 CPU 架构匹配的压缩包。
 
     在 Linux / macOS 上赋予可执行权限并检查版本：
 
@@ -29,7 +29,7 @@
       -p 7890:7890 \
       -p 9090:9090 \
       -v /path/to/clash-config:/etc/clash \
-      ghcr.io/watfaq/clash-rs:latest \
+      ghcr.io/oxi-proxy/clash-rs:latest \
       -d /etc/clash -c config.yaml
     ```
 
@@ -48,7 +48,7 @@
     ### 编译命令
 
     ```bash
-    git clone https://github.com/Watfaq/clash-rs.git
+    git clone https://github.com/oxi-proxy/clash-rs.git
     cd clash-rs
 
     # 标准 Release 构建（默认特性：standard、aws-lc-rs、dashboard）

@@ -6,7 +6,7 @@ This guide helps you install ClashRS, write a minimal working configuration, and
 
 === "Prebuilt Binary"
 
-    Download the release archive for your operating system and architecture from [GitHub Releases](https://github.com/Watfaq/clash-rs/releases).
+    Download the release archive for your operating system and architecture from [GitHub Releases](https://github.com/oxi-proxy/clash-rs/releases).
 
     On Linux/macOS, make the binary executable:
 
@@ -29,7 +29,7 @@ This guide helps you install ClashRS, write a minimal working configuration, and
       -p 7890:7890 \
       -p 9090:9090 \
       -v /path/to/clash-config:/etc/clash \
-      ghcr.io/watfaq/clash-rs:latest \
+      ghcr.io/oxi-proxy/clash-rs:latest \
       -d /etc/clash -c config.yaml
     ```
 
@@ -48,7 +48,7 @@ This guide helps you install ClashRS, write a minimal working configuration, and
     ### Compile
 
     ```bash
-    git clone https://github.com/Watfaq/clash-rs.git
+    git clone https://github.com/oxi-proxy/clash-rs.git
     cd clash-rs
 
     # Standard release build (default features: standard, aws-lc-rs, dashboard)
