@@ -8,7 +8,7 @@ ClashRS exposes a Clash-compatible HTTP/WebSocket control API over TCP and/or lo
 
 - A leading colon such as `:9090` expands to `127.0.0.1:9090`.
 - **Non-loopback safety enforcement**: Binding to any non-loopback address (e.g. `0.0.0.0:9090`) **requires both** a non-empty `secret` and explicit CORS origins (`external-controller-cors` or `cors-allow-origins`), or startup fails.
-- **Authentication**: When `secret` is non-empty, send `Authorization: Bearer <secret>` on HTTP requests, or `?token=<secret>` on WebSocket upgrades. `/ui`, `/ui/*`, and CORS preflight `OPTIONS` requests (with an `Origin` header) are exempt.
+- **Authentication**: When `secret` is non-empty, send `Authorization: Bearer <secret>` on HTTP requests, or `?token=<secret>` on WebSocket upgrades. `/ui`, `/ui/*`, and CORS preflight `OPTIONS` requests (with an `Origin` header) are exempt. With MCP on, `/mcp` also accepts OAuth access tokens from local AI agents, and the OAuth endpoints skip the secret check but answer loopback hosts only; see [MCP & AI Assistant](mcp.md).
 - **CORS**: Allows `GET`, `POST`, `PUT`, and `PATCH` (note: `DELETE` is not currently included in the CORS allow-methods list), headers `Authorization` and `Content-Type`, and `allow-private-network: true` by default.
 
 ### IPC Listener (`external-controller-ipc` / `--controller-ipc`)

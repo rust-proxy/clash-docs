@@ -8,7 +8,7 @@ ClashRS 通过 TCP 和/或本地 IPC（Unix Domain Socket / Windows Named Pipe�
 
 - 以冒号开头的地址（如 `:9090`）会自动补全为 `127.0.0.1:9090`。
 - **非回环地址强制安全检查**：监听任何非本机回环地址（如 `0.0.0.0:9090`）时，**必须同时设置**非空 `secret` 和 CORS 允许来源（`external-controller-cors` 或 `cors-allow-origins`），否则控制接口会拒绝启动。
-- **鉴权**：配置非空 `secret` 后，HTTP 请求需携带 `Authorization: Bearer <secret>`，WebSocket 握手亦支持 `?token=<secret>`。`/ui`、`/ui/*` 以及带 `Origin` 头的 `OPTIONS` 预检请求免鉴权。
+- **鉴权**：配置非空 `secret` 后，HTTP 请求需携带 `Authorization: Bearer <secret>`，WebSocket 握手亦支持 `?token=<secret>`。`/ui`、`/ui/*` 以及带 `Origin` 头的 `OPTIONS` 预检请求免鉴权。启用 MCP 时，`/mcp` 还接受本机 AI 智能体的 OAuth 访问令牌；OAuth 端点不校验 secret，但只响应回环地址，详见 [MCP 与 AI 助手](mcp.md)。
 - **CORS**：允许方法为 `GET`、`POST`、`PUT`、`PATCH`（注意：当前未包含 `DELETE`），允许请求头 `Authorization` 与 `Content-Type`，默认开启 `allow-private-network: true`。
 
 ### IPC 监听（`external-controller-ipc` / `--controller-ipc`）
