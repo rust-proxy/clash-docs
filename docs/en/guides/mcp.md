@@ -25,7 +25,7 @@ There is no separate listener: MCP uses the `external-controller` address. Autho
 | --- | --- | --- |
 | Dashboards and scripts | `Authorization: Bearer <secret>` with the controller `secret`; full access | Anywhere the controller listens |
 | AI agents (Claude Code, other MCP clients) | OAuth 2.1 access token, after you approve the agent in the browser | This machine only: the request must use a `localhost`, `127.0.0.1` or `[::1]` host |
-| Anyone, when no `secret` is set | No authentication | Loopback only; a controller without a secret cannot bind a public address |
+| Anyone, when no `secret` is set | No authentication | This machine only, and only native clients or pages served from a loopback address; a controller without a secret cannot bind a public address |
 
 The OAuth endpoints (`/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server`, `/oauth/authorize`, `/oauth/token`) skip the controller secret check and also answer loopback hosts only.
 
@@ -70,8 +70,8 @@ Each tool declares `readOnlyHint`; admin tools also declare `destructiveHint`, s
 | --- | --- | --- |
 | `get_status` | read | Version, run mode, traffic totals and rates, memory, connection count |
 | `list_proxies` | read | Proxy groups with their current selection, or the members of one group |
-| `test_delay` | read | Latency through a proxy or group |
-| `test_group_members` | read | Latency of every member of a group |
+| `test_delay` | read | Latency through a proxy or group. A custom test URL needs write |
+| `test_group_members` | read | Latency of every member of a group. A custom test URL needs write |
 | `list_rules` | read | Routing rules in match order |
 | `explain_route` | read | How a destination would be routed: mode, matching rule, target and the chain each group selects. Does not open a connection |
 | `list_connections` | read | Active connections with their rule and chain |

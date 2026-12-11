@@ -25,7 +25,7 @@ MCP 没有单独的监听端口，直接使用 `external-controller` 的地址�
 | --- | --- | --- |
 | 面板与脚本 | `Authorization: Bearer <secret>`，使用控制器的 `secret`；拥有全部权限 | 控制器监听到的任何地址 |
 | AI 智能体（Claude Code 及其他 MCP 客户端） | 在浏览器中批准后获得的 OAuth 2.1 访问令牌 | 仅限本机：请求的 Host 必须是 `localhost`、`127.0.0.1` 或 `[::1]` |
-| 未设置 `secret` 时的任何人 | 无需认证 | 仅限本机回环；未设置 secret 的控制器不能绑定公网地址 |
+| 未设置 `secret` 时的任何人 | 无需认证 | 仅限本机，且只接受原生客户端或回环地址上的网页；未设置 secret 的控制器不能绑定公网地址 |
 
 OAuth 端点（`/.well-known/oauth-protected-resource`、`/.well-known/oauth-authorization-server`、`/oauth/authorize`、`/oauth/token`）不经过控制器的 secret 校验，同样只响应回环地址。
 
@@ -70,8 +70,8 @@ claude mcp add --transport http clash-rs http://127.0.0.1:9090/mcp
 | --- | --- | --- |
 | `get_status` | 读取 | 版本、运行模式、流量总量与速率、内存、连接数 |
 | `list_proxies` | 读取 | 代理组及当前选择，或某个组的成员 |
-| `test_delay` | 读取 | 通过某个代理或代理组测延迟 |
-| `test_group_members` | 读取 | 测试代理组内每个成员的延迟 |
+| `test_delay` | 读取 | 通过某个代理或代理组测延迟；自定义测试地址需要写入权限 |
+| `test_group_members` | 读取 | 测试代理组内每个成员的延迟；自定义测试地址需要写入权限 |
 | `list_rules` | 读取 | 按匹配顺序列出路由规则 |
 | `explain_route` | 读取 | 解释某个目标的路由：模式、命中的规则、目标及各代理组选择的链路；不会建立连接 |
 | `list_connections` | 读取 | 当前连接及其规则和链路 |
