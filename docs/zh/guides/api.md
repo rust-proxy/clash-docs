@@ -20,7 +20,7 @@ ClashRS 通过 TCP 和/或本地 IPC（Unix Domain Socket / Windows Named Pipe�
 
 ### MCP（`mcp.enable`）
 
-默认（`mcp.enable: true`）情况下，控制器还会提供 MCP 端点 `/mcp`、AI 智能体登录用的 OAuth 端点，以及管理已授权智能体的 `/mcp/clients`。详见 [MCP 与 AI 助手](mcp.md)。
+默认（`mcp.enable: true`）情况下，控制器还会提供 MCP 端点 `/mcp`、AI 智能体登录用的 OAuth 端点，以及管理已授权智能体的 `/mcp/clients`。这些路由有单独的 CORS 规则：额外允许 `DELETE` 方法和 `MCP-Protocol-Version`、`Mcp-Method`、`Mcp-Name` 请求头。详见 [MCP 与 AI 助手](mcp.md)。
 
 ### WebSocket 路径自动重写
 

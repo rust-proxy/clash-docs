@@ -6,7 +6,7 @@ The server is served by the external controller at `/mcp`. It speaks MCP protoco
 
 ## Enabling
 
-MCP is compiled into the default (`standard`) build and is on whenever `external-controller` is set. To turn it off:
+MCP is compiled into the default (`standard`) build and is on whenever `external-controller` or `external-controller-ipc` is set. To turn it off:
 
 ```yaml
 mcp:
@@ -17,7 +17,7 @@ mcp:
 | --- | --- | --- | --- |
 | `mcp.enable` | `bool` | `true` | Serve MCP at `/mcp` on the external controller, plus the OAuth endpoints agents use to sign in. |
 
-There is no separate listener: MCP uses the `external-controller` address. Authorized agents are saved in `mcp.yaml` in the working directory (`-d`), together with the key that signs their tokens. The file is created with mode `0600` when the first agent is authorized; delete it to revoke every agent at once.
+There is no separate listener: MCP is served on the controller's own TCP and IPC listeners. Over IPC, `/mcp` relies on OS permissions like the rest of the API; agent sign-in and the dashboard need the TCP listener. Authorized agents are saved in `mcp.yaml` in the working directory (`-d`), together with the key that signs their tokens. The file is created when the first agent is authorized (mode `0600` on Unix). To revoke an agent, use **Settings → MCP** or the API below; to revoke every agent at once, stop ClashRS, delete the file and start it again. Deleting it while ClashRS runs has no effect, and the next sign-in writes it back.
 
 ## Who Can Call `/mcp`
 
@@ -25,9 +25,9 @@ There is no separate listener: MCP uses the `external-controller` address. Autho
 | --- | --- | --- |
 | Dashboards and scripts | `Authorization: Bearer <secret>` with the controller `secret`; full access | Anywhere the controller listens |
 | AI agents (Claude Code, other MCP clients) | OAuth 2.1 access token, after you approve the agent in the browser | This machine only: the request must use a `localhost`, `127.0.0.1` or `[::1]` host |
-| Anyone, when no `secret` is set | No authentication; full access, including write and admin tools | This machine only, and only native clients or pages served from a loopback address; a controller without a secret cannot bind a public address |
+| Anyone, when no `secret` is set | No authentication; full access, including write and admin tools | This machine only, and only native clients or pages served from a loopback address; a controller without a secret cannot bind a non-loopback address |
 
-The OAuth endpoints (`/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server`, `/oauth/authorize`, `/oauth/token`) skip the controller secret check and also answer loopback hosts only.
+The OAuth endpoints (`/.well-known/oauth-protected-resource[/mcp]`, `/.well-known/oauth-authorization-server`, `/.well-known/openid-configuration`, `/oauth/authorize`, `/oauth/token`) skip the controller secret check. They, and `/mcp` calls with an OAuth token, need a loopback peer and `Host`, and reject a browser `Origin` that is not a loopback address.
 
 ## Connecting an AI Agent
 
@@ -40,7 +40,7 @@ claude mcp add --transport http clash-rs http://127.0.0.1:9090/mcp
 When the controller has a `secret`, the agent opens an approval page served by ClashRS on first use. Without a `secret`, local agents connect with full access and skip this page; set a `secret` if you want to approve agents and limit their access.
 
 1. The page shows the agent's name and the site its metadata came from.
-2. Choose the access to grant. Read access is always included; **write** and **admin** are opt-in.
+2. Choose the access to grant. Read access is always included. **Write** and **admin** appear only when the agent asks for them: write is checked by default (uncheck it for read-only), admin is not.
 3. Enter the controller `secret` (when one is set) and approve. After five wrong secrets in a minute the page refuses further attempts for a while.
 
 Agents register with [Client ID Metadata Documents](https://datatracker.ietf.org/doc/draft-ietf-oauth-client-id-metadata-document/): the client ID is an HTTPS URL that ClashRS fetches. There is no dynamic registration and nothing to pre-register. ClashRS fetches these documents from public addresses only, and connects to the exact address it checked.
@@ -51,7 +51,7 @@ Agents register with [Client ID Metadata Documents](https://datatracker.ietf.org
 | `clash:write` | Changes that are easy to undo: select a node, change mode, close connections, flush DNS, change runtime settings, update providers |
 | `clash:admin` | Disruptive changes: reload the config, restart, download new geo databases |
 
-Calling a tool without its scope returns `403` with `insufficient_scope`, and the agent can ask you for more access. Access tokens last one hour; refresh tokens last 30 days and rotate on every use. Reusing an old refresh token revokes the agent.
+Calling a tool without its scope returns `403` with `insufficient_scope`, and the agent can ask you for more access. This needs a client that sends the `Mcp-Method` and `Mcp-Name` headers (protocol `2026-07-28`); older clients, and a probe `url` without write, get a tool error instead. Access tokens last one hour; refresh tokens last 30 days and rotate on every use. Reusing an old refresh token revokes the agent.
 
 ### Managing Authorized Agents
 
@@ -59,12 +59,12 @@ The dashboard lists authorized agents under **Settings → MCP**, with the last 
 
 | Method | Path | Description |
 | --- | --- | --- |
-| `GET` | `/mcp/clients` | List authorized agents: `id`, `clientId`, `clientName`, `scope`, `createdAt`, `lastUsed` (Unix seconds). |
+| `GET` | `/mcp/clients` | List authorized agents as `{"clients": [...]}`, each with `id`, `clientId`, `clientName`, `scope`, `createdAt` and `lastUsed` (Unix seconds; `null` until first use). |
 | `DELETE` | `/mcp/clients/{id}` | Revoke an agent. Returns `204`, or `404` if unknown. |
 
 ## Tools
 
-Each tool declares `readOnlyHint`; admin tools also declare `destructiveHint`, so clients can ask before running them.
+Each tool declares `readOnlyHint`; admin tools set `destructiveHint: true`, so clients can ask before running them.
 
 | Tool | Scope | Description |
 | --- | --- | --- |
@@ -78,7 +78,7 @@ Each tool declares `readOnlyHint`; admin tools also declare `destructiveHint`, s
 | `get_flows` | read | Top destinations by traffic |
 | `dns_query` | read | Resolve a domain with the ClashRS resolver |
 | `get_config` | read | Current general settings |
-| `get_recent_logs` | read | The last 1000 log lines |
+| `get_recent_logs` | read | Recent log lines (the last 1000 are kept; 100 by default), filtered by level or text |
 | `list_proxy_providers`, `healthcheck_proxy_provider` | read | Proxy providers (subscriptions) and their health |
 | `list_rule_providers`, `match_rule_provider` | read | Rule providers, and whether a domain or IP is in one |
 | `list_connection_failures` | read | Recent failed outbound connects: destination, outbound, rule and error |
@@ -88,13 +88,13 @@ Each tool declares `readOnlyHint`; admin tools also declare `destructiveHint`, s
 
 ### Rule Suggestions
 
-ClashRS keeps the last 512 failed outbound connects, TCP and UDP. `suggest_rules` groups them, together with connections that sent data but never received any, by domain suffix and outbound. It returns `DOMAIN-SUFFIX` or `IP-CIDR` rule lines, the proxy group to send them to, and the index of the rule to insert them above. With `verify: true` it opens one test connection through DIRECT and through the suggested target, without touching proxy health or delay history.
+ClashRS keeps the last 512 failed outbound connects, TCP and UDP. `suggest_rules` groups them, together with connections that sent data but never received any, by domain suffix and outbound. It returns `DOMAIN-SUFFIX` or `IP-CIDR` rule lines, the target to send them to (a proxy group for traffic that fails through DIRECT, DIRECT for traffic that fails through a proxy), and the index of the rule to insert them above. With `verify: true` it opens one test connection through DIRECT and one through the proxy group, without touching proxy health or delay history.
 
-Suggestions are never applied automatically: add them to the config and reload, or ask the agent to do it with admin access.
+Suggestions are never applied automatically, and no MCP tool edits the config file: add them to the config and reload. An agent with its own file access, such as Claude Code, can edit the file and call `reload_config` with admin access.
 
 ## AI Assistant in the Dashboard
 
-Open **AI Assistant** in the dashboard's top bar. The page runs a chat in your browser and lets the model use the MCP tools above, with the controller secret. Any tool that is not read-only waits for you to click **Allow** or **Decline**.
+Open **AI Assistant** in the dashboard's top bar. The page runs a chat in your browser and lets the model use the MCP tools above, with the controller secret. Any tool that is not read-only, and any latency test given its own URL, waits for you to click **Allow** or **Decline**.
 
 Choose the model under the settings button on the page:
 
@@ -104,5 +104,6 @@ Choose the model under the settings button on the page:
 | OpenAI-compatible | Any Chat Completions endpoint, e.g. `https://api.openai.com/v1`, DeepSeek, OpenRouter, `http://127.0.0.1:11434/v1` (Ollama), LM Studio | The model must support tool (function) calling. The key may be empty for local servers |
 
 - Requests go **from the browser straight to the provider**; ClashRS does not proxy them. The endpoint must allow browser requests (CORS). Local servers usually need it enabled, for example `OLLAMA_ORIGINS` for Ollama.
-- API keys are stored in the browser's local storage and sent only to the configured endpoint.
+- API keys are stored in plain text in the browser's local storage and sent only to the configured endpoint; don't save one in a shared browser.
+- Tool results, such as connection hosts, DNS answers and logs, are sent to the model provider as part of the chat.
 - The page needs MCP on the core; if `mcp.enable: false` is set, it says so.

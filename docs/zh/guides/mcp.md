@@ -6,7 +6,7 @@ MCP 由外部控制器在 `/mcp` 提供，使用 MCP 协议版本 `2026-07-28`�
 
 ## 启用
 
-MCP 已编译进默认（`standard`）构建，只要设置了 `external-controller` 就会开启。如需关闭：
+MCP 已编译进默认（`standard`）构建，只要设置了 `external-controller` 或 `external-controller-ipc` 就会开启。如需关闭：
 
 ```yaml
 mcp:
@@ -17,7 +17,7 @@ mcp:
 | --- | --- | --- | --- |
 | `mcp.enable` | `bool` | `true` | 在外部控制器的 `/mcp` 提供 MCP，以及智能体登录用的 OAuth 端点。 |
 
-MCP 没有单独的监听端口，直接使用 `external-controller` 的地址。已授权的智能体及签发令牌用的密钥保存在工作目录（`-d`）下的 `mcp.yaml` 中，在首次授权智能体时创建，文件权限为 `0600`；删除该文件即可一次性撤销所有智能体。
+MCP 没有单独的监听端口，直接使用控制器自身的 TCP 和 IPC 监听。经 IPC 访问时，`/mcp` 与其他 API 一样依赖操作系统权限；智能体登录和面板需要 TCP 监听。已授权的智能体及签发令牌用的密钥保存在工作目录（`-d`）下的 `mcp.yaml` 中，在首次授权智能体时创建（Unix 上权限为 `0600`）。撤销单个智能体请使用 **设置 → MCP** 或下方 API；要一次性撤销所有智能体，请停止 ClashRS、删除该文件后再启动。ClashRS 运行时删除该文件不会生效，下次登录还会重新写入。
 
 ## 谁可以调用 `/mcp`
 
@@ -25,9 +25,9 @@ MCP 没有单独的监听端口，直接使用 `external-controller` 的地址�
 | --- | --- | --- |
 | 面板与脚本 | `Authorization: Bearer <secret>`，使用控制器的 `secret`；拥有全部权限 | 控制器监听到的任何地址 |
 | AI 智能体（Claude Code 及其他 MCP 客户端） | 在浏览器中批准后获得的 OAuth 2.1 访问令牌 | 仅限本机：请求的 Host 必须是 `localhost`、`127.0.0.1` 或 `[::1]` |
-| 未设置 `secret` 时的任何人 | 无需认证；拥有全部权限，包括写入与管理工具 | 仅限本机，且只接受原生客户端或回环地址上的网页；未设置 secret 的控制器不能绑定公网地址 |
+| 未设置 `secret` 时的任何人 | 无需认证；拥有全部权限，包括写入与管理工具 | 仅限本机，且只接受原生客户端或回环地址上的网页；未设置 secret 的控制器不能绑定非回环地址 |
 
-OAuth 端点（`/.well-known/oauth-protected-resource`、`/.well-known/oauth-authorization-server`、`/oauth/authorize`、`/oauth/token`）不经过控制器的 secret 校验，同样只响应回环地址。
+OAuth 端点（`/.well-known/oauth-protected-resource[/mcp]`、`/.well-known/oauth-authorization-server`、`/.well-known/openid-configuration`、`/oauth/authorize`、`/oauth/token`）不经过控制器的 secret 校验。这些端点以及携带 OAuth 令牌的 `/mcp` 请求，要求对端和 `Host` 均为回环地址，并拒绝非回环地址的浏览器 `Origin`。
 
 ## 接入 AI 智能体
 
@@ -40,7 +40,7 @@ claude mcp add --transport http clash-rs http://127.0.0.1:9090/mcp
 控制器设置了 `secret` 时，智能体首次使用会打开 ClashRS 提供的授权页。未设置 `secret` 时，本机智能体直接以全部权限连接，不经过此页；如需逐个批准智能体并限制其权限，请设置 `secret`。
 
 1. 页面显示智能体名称及其元数据所在的站点。
-2. 选择授予的权限。读取权限始终包含；**写入**和**管理**需要手动勾选。
+2. 选择授予的权限。读取权限始终包含。**写入**和**管理**仅在智能体申请时出现：写入默认勾选（取消勾选即为只读），管理默认不勾选。
 3. 输入控制器的 `secret`（若已设置）后批准。一分钟内输错五次后，页面会暂时拒绝继续尝试。
 
 智能体通过 [Client ID Metadata Document](https://datatracker.ietf.org/doc/draft-ietf-oauth-client-id-metadata-document/) 注册：客户端 ID 是一个 HTTPS 地址，由 ClashRS 拉取。不使用动态注册，也无需预先登记。ClashRS 只从公网地址拉取这些文档，并且直接连接校验过的那个地址。
@@ -51,7 +51,7 @@ claude mcp add --transport http clash-rs http://127.0.0.1:9090/mcp
 | `clash:write` | 易于撤回的修改：选择节点、切换模式、关闭连接、清空 DNS 缓存、修改运行时设置、更新 Provider |
 | `clash:admin` | 影响较大的操作：重新加载配置、重启、下载新的地理数据库 |
 
-调用缺少权限的工具会返回 `403` 和 `insufficient_scope`，智能体可以据此向你申请更多权限。访问令牌有效期为 1 小时；刷新令牌有效期 30 天，每次使用都会轮换，重复使用旧的刷新令牌会撤销该智能体。
+调用缺少权限的工具会返回 `403` 和 `insufficient_scope`，智能体可以据此向你申请更多权限。这要求客户端发送 `Mcp-Method` 和 `Mcp-Name` 头（协议 `2026-07-28`）；旧版客户端，以及没有写入权限却传入测试 `url` 的调用，会收到工具错误。访问令牌有效期为 1 小时；刷新令牌有效期 30 天，每次使用都会轮换，重复使用旧的刷新令牌会撤销该智能体。
 
 ### 管理已授权的智能体
 
@@ -59,12 +59,12 @@ claude mcp add --transport http clash-rs http://127.0.0.1:9090/mcp
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| `GET` | `/mcp/clients` | 列出已授权的智能体：`id`、`clientId`、`clientName`、`scope`、`createdAt`、`lastUsed`（Unix 秒）。 |
+| `GET` | `/mcp/clients` | 以 `{"clients": [...]}` 列出已授权的智能体，每项含 `id`、`clientId`、`clientName`、`scope`、`createdAt` 和 `lastUsed`（Unix 秒；首次使用前为 `null`）。 |
 | `DELETE` | `/mcp/clients/{id}` | 撤销智能体。成功返回 `204`，不存在返回 `404`。 |
 
 ## 工具
 
-每个工具都声明了 `readOnlyHint`；管理类工具还声明了 `destructiveHint`，客户端可据此在执行前征求确认。
+每个工具都声明了 `readOnlyHint`；管理类工具设置了 `destructiveHint: true`，客户端可据此在执行前征求确认。
 
 | 工具 | 权限 | 说明 |
 | --- | --- | --- |
@@ -78,7 +78,7 @@ claude mcp add --transport http clash-rs http://127.0.0.1:9090/mcp
 | `get_flows` | 读取 | 按流量排序的主要目标 |
 | `dns_query` | 读取 | 使用 ClashRS 的解析器解析域名 |
 | `get_config` | 读取 | 当前通用设置 |
-| `get_recent_logs` | 读取 | 最近 1000 行日志 |
+| `get_recent_logs` | 读取 | 最近的日志（保留最近 1000 行，默认返回 100 行），可按级别或文本筛选 |
 | `list_proxy_providers`、`healthcheck_proxy_provider` | 读取 | 代理 Provider（订阅）及其健康状态 |
 | `list_rule_providers`、`match_rule_provider` | 读取 | 规则 Provider，以及某个域名或 IP 是否在其中 |
 | `list_connection_failures` | 读取 | 最近失败的出站连接：目标、出站、规则与错误 |
@@ -88,13 +88,13 @@ claude mcp add --transport http clash-rs http://127.0.0.1:9090/mcp
 
 ### 规则推荐
 
-ClashRS 会保留最近 512 次失败的出站连接（TCP 和 UDP）。`suggest_rules` 将这些失败，以及发送了数据却始终没有收到响应的连接，按域名后缀和出站分组，返回 `DOMAIN-SUFFIX` 或 `IP-CIDR` 规则行、建议使用的代理组，以及应插入到哪条规则之前。设置 `verify: true` 时，会分别经 DIRECT 和建议的目标各发起一次测试连接，不影响代理的健康状态和延迟记录。
+ClashRS 会保留最近 512 次失败的出站连接（TCP 和 UDP）。`suggest_rules` 将这些失败，以及发送了数据却始终没有收到响应的连接，按域名后缀和出站分组，返回 `DOMAIN-SUFFIX` 或 `IP-CIDR` 规则行、建议的目标（经 DIRECT 失败的流量建议走代理组，经代理失败的建议走 DIRECT），以及应插入到哪条规则之前。设置 `verify: true` 时，会分别经 DIRECT 和代理组各发起一次测试连接，不影响代理的健康状态和延迟记录。
 
-推荐结果不会自动生效：请将其加入配置后重新加载，或授予管理权限后让智能体代为操作。
+推荐结果不会自动生效，也没有可修改配置文件的 MCP 工具：请将其加入配置后重新加载。能自行读写文件的智能体（如 Claude Code）在拥有管理权限时，可以修改文件后调用 `reload_config`。
 
-## 面板中的 AI 助手
+## 面板中的 AI 助手 { #ai-assistant-in-the-dashboard }
 
-点击面板顶栏的 **AI 助手**。该页面在浏览器中运行对话，模型通过控制器 secret 调用上述 MCP 工具。非只读的工具会等待你点击**允许**或**拒绝**后才执行。
+点击面板顶栏的 **AI 助手**。该页面在浏览器中运行对话，模型通过控制器 secret 调用上述 MCP 工具。非只读的工具，以及指定了测试 URL 的延迟测试，会等待你点击**允许**或**拒绝**后才执行。
 
 在页面上的设置按钮中选择模型：
 
@@ -104,5 +104,6 @@ ClashRS 会保留最近 512 次失败的出站连接（TCP 和 UDP）。`suggest
 | OpenAI 兼容 | 任意 Chat Completions 接口，例如 `https://api.openai.com/v1`、DeepSeek、OpenRouter、`http://127.0.0.1:11434/v1`（Ollama）、LM Studio | 模型需支持工具（函数）调用；本地服务可不填密钥 |
 
 - 请求由**浏览器直接发往服务商**，不经过 ClashRS 转发，因此接口需要允许浏览器跨域请求（CORS）。本地服务通常需要手动开启，例如 Ollama 的 `OLLAMA_ORIGINS`。
-- API 密钥保存在浏览器的本地存储中，只发送给所配置的接口。
+- API 密钥以明文保存在浏览器的本地存储中，只发送给所配置的接口；请勿在共用的浏览器中保存。
+- 工具结果（如连接的主机、DNS 解析结果和日志）会作为对话内容发送给模型服务商。
 - 该页面需要内核开启 MCP；若配置了 `mcp.enable: false`，页面会给出提示。

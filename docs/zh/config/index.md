@@ -49,7 +49,7 @@ ClashRS 使用单个 YAML 配置文件（默认位于工作目录 `-d` 下的 `c
 | `secret` | — | `string` | 无 | TCP 控制接口鉴权密钥（`Authorization: Bearer <secret>` 或 WebSocket `?token=<secret>`）；IPC 不使用该鉴权。 |
 | `external-controller-cors` | — | 对象 | 无 | CORS 策略，包含 `allow-origins: list[string]` 与 `allow-private-network: bool`（默认 `true`）。 |
 | `cors-allow-origins` | — | `list[string]` | 无 | `external-controller-cors.allow-origins` 的旧版回退字段。 |
-| `mcp` | — | 对象 | 无 | `enable: bool`（默认 `true`）在控制器上为 AI 智能体和面板助手提供 MCP。详见 [MCP 与 AI 助手](../guides/mcp.md)。 |
+| `mcp` | — | 对象 | `{ enable: true }` | `enable: bool`（默认 `true`）在控制器上为 AI 智能体和面板助手提供 MCP。详见 [MCP 与 AI 助手](../guides/mcp.md)。 |
 
 ```yaml
 external-controller: 0.0.0.0:9090
