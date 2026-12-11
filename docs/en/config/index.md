@@ -49,6 +49,7 @@ By default, unknown YAML keys are silently ignored so profiles authored for Miho
 | `secret` | — | `string` | `None` | Bearer token for TCP API authentication (`Authorization: Bearer <secret>` or `?token=<secret>` for WebSockets). Not applied to IPC. |
 | `external-controller-cors` | — | object | `None` | CORS configuration with `allow-origins: list[string]` and `allow-private-network: bool` (default `true`). |
 | `cors-allow-origins` | — | `list[string]` | `None` | Legacy fallback for `external-controller-cors.allow-origins`. |
+| `mcp` | — | object | `{ enable: true }` | `enable: bool` (default `true`) serves MCP for AI agents and the dashboard assistant on the controller. See [MCP & AI Assistant](../guides/mcp.md). |
 
 ```yaml
 external-controller: 0.0.0.0:9090

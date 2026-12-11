@@ -8,7 +8,7 @@ ClashRS exposes a Clash-compatible HTTP/WebSocket control API over TCP and/or lo
 
 - A leading colon such as `:9090` expands to `127.0.0.1:9090`.
 - **Non-loopback safety enforcement**: Binding to any non-loopback address (e.g. `0.0.0.0:9090`) **requires both** a non-empty `secret` and explicit CORS origins (`external-controller-cors` or `cors-allow-origins`), or startup fails.
-- **Authentication**: When `secret` is non-empty, send `Authorization: Bearer <secret>` on HTTP requests, or `?token=<secret>` on WebSocket upgrades. `/ui`, `/ui/*`, and CORS preflight `OPTIONS` requests (with an `Origin` header) are exempt.
+- **Authentication**: When `secret` is non-empty, send `Authorization: Bearer <secret>` on HTTP requests, or `?token=<secret>` on WebSocket upgrades. `/ui`, `/ui/*`, and CORS preflight `OPTIONS` requests (with an `Origin` header) are exempt. With MCP on, `/mcp` also accepts OAuth access tokens from local AI agents, and the OAuth endpoints skip the secret check but answer loopback hosts only; see [MCP & AI Assistant](mcp.md).
 - **CORS**: Allows `GET`, `POST`, `PUT`, and `PATCH` (note: `DELETE` is not currently included in the CORS allow-methods list), headers `Authorization` and `Content-Type`, and `allow-private-network: true` by default.
 
 ### IPC Listener (`external-controller-ipc` / `--controller-ipc`)
@@ -17,6 +17,10 @@ ClashRS exposes a Clash-compatible HTTP/WebSocket control API over TCP and/or lo
 - **Windows**: Named Pipe (e.g. `\\.\pipe\clash-rs`), secured by Windows SDDL (`--controller-pipe-sddl` or `LISTEN_NAMEDPIPE_SDDL`; defaults to `D:(A;;GRGW;;;BU)(A;;GRGW;;;SY)`).
 - **No bearer-token auth**: IPC relies on OS filesystem/pipe ACLs rather than `secret`.
 - Can run simultaneously alongside the TCP listener.
+
+### MCP (`mcp.enable`)
+
+By default (`mcp.enable: true`), the controller also serves the MCP endpoint `/mcp`, the OAuth endpoints AI agents sign in with, and `/mcp/clients` for managing authorized agents. These routes have their own CORS rules: they also allow `DELETE` and the `MCP-Protocol-Version`, `Mcp-Method` and `Mcp-Name` headers. See [MCP & AI Assistant](mcp.md).
 
 ### Automatic WebSocket Path Rewriting
 

@@ -42,6 +42,8 @@ secret: "change-me"
 
 Then open `http://127.0.0.1:9090/ui/` in a browser.
 
+The dashboard also has an **AI Assistant** page that chats with Claude or any OpenAI-compatible model and acts on the core through MCP. See [MCP & AI Assistant](../guides/mcp.md#ai-assistant-in-the-dashboard).
+
 ### Using an External Dashboard (`external-ui`)
 
 To serve a custom dashboard (such as Yacd or Metacubexd), configure `external-ui` and optionally `external-ui-url`:

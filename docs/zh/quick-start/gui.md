@@ -42,6 +42,8 @@ secret: "change-me"
 
 启动后在浏览器访问 `http://127.0.0.1:9090/ui/` 即可。
 
+面板还提供 **AI 助手**页面，可接入 Claude 或任意 OpenAI 兼容模型，并通过 MCP 操作内核。详见 [MCP 与 AI 助手](../guides/mcp.md#ai-assistant-in-the-dashboard)。
+
 ### 使用外置面板（`external-ui`）
 
 如需使用第三方前端面板（如 Metacubexd、Yacd 等），可配置 `external-ui` 与可选的 `external-ui-url`：
