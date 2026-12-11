@@ -20,7 +20,7 @@ ClashRS exposes a Clash-compatible HTTP/WebSocket control API over TCP and/or lo
 
 ### MCP (`mcp.enable`)
 
-With `mcp.enable: true`, the controller also serves the MCP endpoint `/mcp`, the OAuth endpoints AI agents sign in with, and `/mcp/clients` for managing authorized agents. See [MCP & AI Assistant](mcp.md).
+By default (`mcp.enable: true`), the controller also serves the MCP endpoint `/mcp`, the OAuth endpoints AI agents sign in with, and `/mcp/clients` for managing authorized agents. See [MCP & AI Assistant](mcp.md).
 
 ### Automatic WebSocket Path Rewriting
 

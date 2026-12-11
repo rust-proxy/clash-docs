@@ -6,20 +6,18 @@ MCP 由外部控制器在 `/mcp` 提供，使用 MCP 协议版本 `2026-07-28`�
 
 ## 启用
 
-MCP 已编译进默认（`standard`）构建，需要在配置中手动开启：
+MCP 已编译进默认（`standard`）构建，只要设置了 `external-controller` 就会开启。如需关闭：
 
 ```yaml
-external-controller: 127.0.0.1:9090
-secret: "change-me"
 mcp:
-  enable: true
+  enable: false
 ```
 
 | 键 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `mcp.enable` | `bool` | `false` | 在外部控制器的 `/mcp` 提供 MCP，以及智能体登录用的 OAuth 端点。 |
+| `mcp.enable` | `bool` | `true` | 在外部控制器的 `/mcp` 提供 MCP，以及智能体登录用的 OAuth 端点。 |
 
-MCP 没有单独的监听端口，直接使用 `external-controller` 的地址。已授权的智能体及签发令牌用的密钥保存在工作目录（`-d`）下的 `mcp.yaml` 中，文件权限为 `0600`；删除该文件即可一次性撤销所有智能体。
+MCP 没有单独的监听端口，直接使用 `external-controller` 的地址。已授权的智能体及签发令牌用的密钥保存在工作目录（`-d`）下的 `mcp.yaml` 中，在首次授权智能体时创建，文件权限为 `0600`；删除该文件即可一次性撤销所有智能体。
 
 ## 谁可以调用 `/mcp`
 
@@ -107,4 +105,4 @@ ClashRS 会保留最近 512 次失败的出站连接（TCP 和 UDP）。`suggest
 
 - 请求由**浏览器直接发往服务商**，不经过 ClashRS 转发，因此接口需要允许浏览器跨域请求（CORS）。本地服务通常需要手动开启，例如 Ollama 的 `OLLAMA_ORIGINS`。
 - API 密钥保存在浏览器的本地存储中，只发送给所配置的接口。
-- 该页面需要内核已启用 MCP，否则会提示如何开启。
+- 该页面需要内核开启 MCP；若配置了 `mcp.enable: false`，页面会给出提示。

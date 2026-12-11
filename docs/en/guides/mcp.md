@@ -6,20 +6,18 @@ The server is served by the external controller at `/mcp`. It speaks MCP protoco
 
 ## Enabling
 
-MCP is compiled into the default (`standard`) build and is off until you turn it on:
+MCP is compiled into the default (`standard`) build and is on whenever `external-controller` is set. To turn it off:
 
 ```yaml
-external-controller: 127.0.0.1:9090
-secret: "change-me"
 mcp:
-  enable: true
+  enable: false
 ```
 
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
-| `mcp.enable` | `bool` | `false` | Serve MCP at `/mcp` on the external controller, plus the OAuth endpoints agents use to sign in. |
+| `mcp.enable` | `bool` | `true` | Serve MCP at `/mcp` on the external controller, plus the OAuth endpoints agents use to sign in. |
 
-There is no separate listener: MCP uses the `external-controller` address. Authorized agents are saved in `mcp.yaml` in the working directory (`-d`), together with the key that signs their tokens. The file is created with mode `0600`; delete it to revoke every agent at once.
+There is no separate listener: MCP uses the `external-controller` address. Authorized agents are saved in `mcp.yaml` in the working directory (`-d`), together with the key that signs their tokens. The file is created with mode `0600` when the first agent is authorized; delete it to revoke every agent at once.
 
 ## Who Can Call `/mcp`
 
@@ -107,4 +105,4 @@ Choose the model under the settings button on the page:
 
 - Requests go **from the browser straight to the provider**; ClashRS does not proxy them. The endpoint must allow browser requests (CORS). Local servers usually need it enabled, for example `OLLAMA_ORIGINS` for Ollama.
 - API keys are stored in the browser's local storage and sent only to the configured endpoint.
-- The page needs MCP enabled on the core; otherwise it shows how to enable it.
+- The page needs MCP on the core; if `mcp.enable: false` is set, it says so.
