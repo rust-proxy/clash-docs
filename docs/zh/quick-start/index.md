@@ -66,7 +66,7 @@
 | 特性名 | 包含能力 |
 | --- | --- |
 | `default`（`clash-bin`） | `standard`、`aws-lc-rs`、`dashboard` |
-| `standard` | `shadowsocks`、`tuic`、`ssh`、`shadowquic`、`wireguard`、`tailscale`、`zero_copy`、`tproxy`、`tun`、`redir` |
+| `standard` | `shadowsocks`、`tuic`、`ssh`、`shadowquic`、`wireguard`、`tailscale`、`zero_copy`、`tproxy`、`tun`、`redir`、`mcp` |
 | `plus` | `standard` 全部能力 + `onion`（Tor） |
 | `naive` / `naive-static` / `naive-download` | Naive 出站（基于 Cronet）；**默认未启用** |
 | `wintun-embed` | Windows MSVC 构建内嵌 `wintun.dll` |

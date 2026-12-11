@@ -18,6 +18,10 @@ ClashRS 通过 TCP 和/或本地 IPC（Unix Domain Socket / Windows Named Pipe�
 - **无 Token 鉴权**：IPC 依赖操作系统文件/管道权限，不使用 `secret`。
 - 可与 TCP 控制器同时启用。
 
+### MCP（`mcp.enable`）
+
+设置 `mcp.enable: true` 后，控制器还会提供 MCP 端点 `/mcp`、AI 智能体登录用的 OAuth 端点，以及管理已授权智能体的 `/mcp/clients`。详见 [MCP 与 AI 助手](mcp.md)。
+
 ### WebSocket 路径自动重写
 
 凡携带 WebSocket 升级头（`Connection: upgrade` 与 `Upgrade: websocket`）且路径不以 `/ws` 开头的请求，中间件会自动在内部重写为 `/ws<path>` 并保留查询参数。因此客户端直接连接 `/connections` 或 `/ws/connections` 均可正常工作。

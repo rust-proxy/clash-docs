@@ -18,6 +18,10 @@ ClashRS exposes a Clash-compatible HTTP/WebSocket control API over TCP and/or lo
 - **No bearer-token auth**: IPC relies on OS filesystem/pipe ACLs rather than `secret`.
 - Can run simultaneously alongside the TCP listener.
 
+### MCP (`mcp.enable`)
+
+With `mcp.enable: true`, the controller also serves the MCP endpoint `/mcp`, the OAuth endpoints AI agents sign in with, and `/mcp/clients` for managing authorized agents. See [MCP & AI Assistant](mcp.md).
+
 ### Automatic WebSocket Path Rewriting
 
 Any request carrying WebSocket upgrade headers (`Connection: upgrade` and `Upgrade: websocket`) for a path not starting with `/ws` is automatically rewritten internally to `/ws<path>` (preserving query parameters). Both `/connections` and `/ws/connections` work seamlessly for WebSocket clients.

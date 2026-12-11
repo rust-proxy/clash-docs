@@ -51,6 +51,7 @@ nav = [
   { "Guides" = [
     { "Mihomo compatibility & safe paths" = "guides/compatibility.md" },
     { "REST API & controller" = "guides/api.md" },
+    { "MCP & AI assistant" = "guides/mcp.md" },
   ] },
   { "Development" = [
     "development/index.md",

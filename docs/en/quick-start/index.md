@@ -66,7 +66,7 @@ This guide helps you install ClashRS, write a minimal working configuration, and
 | Feature | Included Capabilities |
 | --- | --- |
 | `default` (`clash-bin`) | `standard`, `aws-lc-rs`, `dashboard` |
-| `standard` | `shadowsocks`, `tuic`, `ssh`, `shadowquic`, `wireguard`, `tailscale`, `zero_copy`, `tproxy`, `tun`, `redir` |
+| `standard` | `shadowsocks`, `tuic`, `ssh`, `shadowquic`, `wireguard`, `tailscale`, `zero_copy`, `tproxy`, `tun`, `redir`, `mcp` |
 | `plus` | Everything in `standard` plus `onion` (Tor) |
 | `naive` / `naive-static` / `naive-download` | Naive outbound (Cronet-based); **not** enabled by default |
 | `wintun-embed` | Embeds `wintun.dll` in Windows MSVC builds |
