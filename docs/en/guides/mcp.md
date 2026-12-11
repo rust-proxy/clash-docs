@@ -27,7 +27,7 @@ There is no separate listener: MCP is served on the controller's own TCP and IPC
 | AI agents (Claude Code, other MCP clients) | OAuth 2.1 access token, after you approve the agent in the browser | This machine only: the request must use a `localhost`, `127.0.0.1` or `[::1]` host |
 | Anyone, when no `secret` is set | No authentication; full access, including write and admin tools | This machine only, and only native clients or pages served from a loopback address; a controller without a secret cannot bind a non-loopback address |
 
-The OAuth endpoints (`/.well-known/oauth-protected-resource[/mcp]`, `/.well-known/oauth-authorization-server`, `/.well-known/openid-configuration`, `/oauth/authorize`, `/oauth/token`) skip the controller secret check. They, and `/mcp` calls with an OAuth token, need a loopback peer and `Host`, and reject a browser `Origin` that is not a loopback address.
+The OAuth endpoints (`/.well-known/oauth-protected-resource[/mcp]`, `/.well-known/oauth-authorization-server`, `/.well-known/openid-configuration`, `/oauth/authorize`, `/oauth/token`) skip the controller secret check. They, and `/mcp` calls with an OAuth token, need a loopback peer and `Host`, and reject a browser `Origin` that is not a loopback address. The consent page (`/oauth/authorize`) accepts only its own origin.
 
 ## Connecting an AI Agent
 

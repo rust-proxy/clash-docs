@@ -27,7 +27,7 @@ MCP 没有单独的监听端口，直接使用控制器自身的 TCP 和 IPC 监
 | AI 智能体（Claude Code 及其他 MCP 客户端） | 在浏览器中批准后获得的 OAuth 2.1 访问令牌 | 仅限本机：请求的 Host 必须是 `localhost`、`127.0.0.1` 或 `[::1]` |
 | 未设置 `secret` 时的任何人 | 无需认证；拥有全部权限，包括写入与管理工具 | 仅限本机，且只接受原生客户端或回环地址上的网页；未设置 secret 的控制器不能绑定非回环地址 |
 
-OAuth 端点（`/.well-known/oauth-protected-resource[/mcp]`、`/.well-known/oauth-authorization-server`、`/.well-known/openid-configuration`、`/oauth/authorize`、`/oauth/token`）不经过控制器的 secret 校验。这些端点以及携带 OAuth 令牌的 `/mcp` 请求，要求对端和 `Host` 均为回环地址，并拒绝非回环地址的浏览器 `Origin`。
+OAuth 端点（`/.well-known/oauth-protected-resource[/mcp]`、`/.well-known/oauth-authorization-server`、`/.well-known/openid-configuration`、`/oauth/authorize`、`/oauth/token`）不经过控制器的 secret 校验。这些端点以及携带 OAuth 令牌的 `/mcp` 请求，要求对端和 `Host` 均为回环地址，并拒绝非回环地址的浏览器 `Origin`。授权页（`/oauth/authorize`）只接受其自身的来源。
 
 ## 接入 AI 智能体
 
