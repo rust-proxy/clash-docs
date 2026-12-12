@@ -105,11 +105,11 @@ Suggestions are never applied automatically, and no MCP tool edits the config fi
 
 `check_leaks` looks for traffic that escapes the proxy:
 
-- `GEOIP` and `IP-CIDR` rules without `no-resolve`, which make domains that end up on a proxy resolve with your local DNS first.
-- Plain-text nameservers outside the proxy.
-- DNS, or IPv6 on a machine with a global IPv6 address, that bypasses TUN.
+- `GEOIP` and `IP-CIDR` rules without `no-resolve`, which make ClashRS look up domains that a later rule proxies with its configured nameservers first.
+- Plain-text nameservers whose queries go out directly. It follows `#proxy` through group selections and, with `dns.respect-rules`, the rule each server matches.
+- DNS queries that TUN does not answer, and IPv6 that may bypass TUN on a machine with a global IPv6 address.
 
-With `probe: true` it also compares the public IP seen through DIRECT and through the proxy (the final `MATCH` target, or `via`), using `api.ipify.org`. It also shows which resolver reaches authoritative DNS, using `whoami.akamai.net`. Neither tool changes anything.
+With `probe: true` it also compares the public IP seen through DIRECT and through the proxy, using `api.ipify.org`. Without `via`, the proxy is the final `MATCH` target in rule mode and `GLOBAL` in global mode; in direct mode there is nothing to compare, so the comparison reports an error unless you pass `via`. It also shows which resolver reaches authoritative DNS, using `whoami.akamai.net`. Neither tool changes anything.
 
 ## AI Assistant in the Dashboard
 
