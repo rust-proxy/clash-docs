@@ -4,7 +4,7 @@ site_url = "https://docs.watfaq.com/clash/en/"
 docs_dir = "docs/en"
 site_dir = "site/clash/en"
 repo_name = "clash-rs"
-repo_url = "https://github.com/Watfaq/clash-rs"
+repo_url = "https://github.com/oxi-proxy/clash-rs"
 edit_uri = "https://github.com/oxi-proxy/docs/edit/main/docs/en/"
 nav = [
   { "Overview" = "index.md" },
@@ -112,7 +112,7 @@ alternate = [
   { name = "简体中文", link = "/clash/zh/", lang = "zh" },
 ]
 social = [
-  { icon = "fontawesome/brands/github", link = "https://github.com/Watfaq/clash-rs" },
+  { icon = "fontawesome/brands/github", link = "https://github.com/oxi-proxy/clash-rs" },
   { icon = "material/file-document", link = "https://github.com/oxi-proxy/docs" },
 ]
 

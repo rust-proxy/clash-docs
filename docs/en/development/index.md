@@ -1,6 +1,6 @@
 # Developer Guide
 
-This section documents the engineering conventions used across the [ClashRS](https://github.com/Watfaq/clash-rs) workspace (`clash-bin`, `clash-lib`, `clash-dns`, `clash-netstack`, and `clash-ffi`). It focuses on the concurrency, lifecycle, and error-handling practices that keep a long-running, multi-protocol async proxy core predictable under high load, hot configuration reloads, and cross-platform shutdowns.
+This section documents the engineering conventions used across the [ClashRS](https://github.com/oxi-proxy/clash-rs) workspace (`clash-bin`, `clash-lib`, `clash-dns`, `clash-netstack`, and `clash-ffi`). It focuses on the concurrency, lifecycle, and error-handling practices that keep a long-running, multi-protocol async proxy core predictable under high load, hot configuration reloads, and cross-platform shutdowns.
 
 !!! info "Target Toolchain & Runtime"
     ClashRS uses **Rust edition 2024** with Cargo resolver `3` and **Tokio** as its asynchronous runtime. Most core concurrency bugs in a proxy daemon stem from subtle interactions between `tokio::select!`, detached tasks, partial shutdowns during hot reload, and lossy error boundaries.
