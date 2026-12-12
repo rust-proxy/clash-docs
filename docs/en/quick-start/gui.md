@@ -18,7 +18,7 @@ ClashRS supports Mihomo-compatible profiles and TUN settings used by Clash Verge
 
 ### clash-rs-desktop (Proof of Concept)
 
-[clash-rs-desktop](https://github.com/ibigbug/clash-rs-desktop) (Choclite for Desktop) is a desktop client for ClashRS targeting Windows and Linux. It is currently in the **proof-of-concept (PoC)** stage, supporting system proxy mode and a service-backed TUN enhanced mode.
+[clash-rs-desktop](https://github.com/oxi-proxy/clash-rs-desktop) (ChocLite for Desktop) is a desktop client for ClashRS targeting Windows and Linux. It is currently in the **proof-of-concept (PoC)** stage, supporting system proxy mode and a service-backed TUN enhanced mode.
 
 ## Mobile Clients
 
