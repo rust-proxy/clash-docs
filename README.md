@@ -3,7 +3,7 @@
 [![Deploy](https://github.com/rust-proxy/clash-docs/actions/workflows/deploy.yml/badge.svg)](https://github.com/rust-proxy/clash-docs/actions/workflows/deploy.yml)
 [![License: CC0-1.0](https://img.shields.io/badge/License-CC0%201.0-lightgrey.svg)](LICENSE)
 
-本仓库托管 [ClashRS](https://github.com/Watfaq/clash-rs) 的英文与简体中文双语用户手册，基于 [Zensical](https://zensical.org/) 构建，文档内容以 **ClashRS v0.10.x** 源码为基线持续维护。
+本仓库托管 [ClashRS](https://github.com/oxi-proxy/clash-rs) 的英文与简体中文双语用户手册，基于 [Zensical](https://zensical.org/) 构建，文档内容以 **ClashRS v0.10.x** 源码为基线持续维护。
 
 - 在线阅读：[语言选择入口](https://docs.watfaq.com/clash/) · [English](https://docs.watfaq.com/clash/en/) · [简体中文](https://docs.watfaq.com/clash/zh/)
 - 覆盖内容：快速开始（安装、CLI / 环境变量、图形客户端与面板）、基础配置、通用类型与传输层、DNS、TUN、多协议入站与出站、代理组、路由规则、Providers、完整配置示例、Mihomo 兼容与安全路径、REST API、以及开发者指南（取消安全性、优雅关闭、结构化并发、错误处理）。
@@ -81,9 +81,9 @@ uvx zensical==0.1.4 serve -f zensical.zh.toml
 
 ## 相关链接
 
-- 源码仓库：[Watfaq/clash-rs](https://github.com/Watfaq/clash-rs)
-- 版本发布：[GitHub Releases](https://github.com/Watfaq/clash-rs/releases)
-- 容器镜像：[ghcr.io/watfaq/clash-rs](https://github.com/Watfaq/clash-rs/pkgs/container/clash-rs)
+- 源码仓库：[oxi-proxy/clash-rs](https://github.com/oxi-proxy/clash-rs)
+- 版本发布：[GitHub Releases](https://github.com/oxi-proxy/clash-rs/releases)
+- 容器镜像：[ghcr.io/oxi-proxy/clash-rs](https://github.com/oxi-proxy/clash-rs/pkgs/container/clash-rs)
 - 交流社区：[Telegram 用户群](https://t.me/thisisnotclash)
 
 ## 许可证

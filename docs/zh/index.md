@@ -9,7 +9,7 @@ hide:
 **ClashRS** 是一款使用 Rust 编写的高性能、基于规则的网络代理核心。它支持多协议入站与出站代理、内置防污染 DNS、跨平台 TUN 虚拟网卡与透明代理、动态远程节点/规则加载，以及完整的外部控制 API。
 
 !!! info "文档版本基线"
-    本文档基于 **ClashRS v0.10.x**（`Watfaq/clash-rs`）源码核实编写，完整涵盖 Mihomo 兼容模式、`--service-mode` 安全路径限制、多协议监听器及当前支持的全部入站与出站协议。
+    本文档基于 **ClashRS v0.10.x**（`oxi-proxy/clash-rs`）源码核实编写，完整涵盖 Mihomo 兼容模式、`--service-mode` 安全路径限制、多协议监听器及当前支持的全部入站与出站协议。
 
 ## 核心特性
 
@@ -40,7 +40,7 @@ hide:
 
 ## 相关链接
 
-- 源码仓库：[Watfaq/clash-rs](https://github.com/Watfaq/clash-rs)
-- 版本发布：[GitHub Releases](https://github.com/Watfaq/clash-rs/releases)
-- 容器镜像：[ghcr.io/watfaq/clash-rs](https://github.com/Watfaq/clash-rs/pkgs/container/clash-rs)
+- 源码仓库：[oxi-proxy/clash-rs](https://github.com/oxi-proxy/clash-rs)
+- 版本发布：[GitHub Releases](https://github.com/oxi-proxy/clash-rs/releases)
+- 容器镜像：[ghcr.io/oxi-proxy/clash-rs](https://github.com/oxi-proxy/clash-rs/pkgs/container/clash-rs)
 - 交流社区：[Telegram 用户群](https://t.me/thisisnotclash)
