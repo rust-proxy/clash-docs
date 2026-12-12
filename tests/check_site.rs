@@ -18,8 +18,8 @@ use std::process::ExitCode;
 use serde_json::Value;
 use url::Url;
 
-const ORIGIN: &str = "https://docs.watfaq.com";
-const HOST: &str = "docs.watfaq.com";
+const ORIGIN: &str = "https://docs.oxi-proxy.dev";
+const HOST: &str = "docs.oxi-proxy.dev";
 const LANGS: &[&str] = &["en", "zh"];
 
 struct Element {
