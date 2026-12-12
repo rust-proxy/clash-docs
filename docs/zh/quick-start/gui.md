@@ -18,7 +18,7 @@ ClashRS 已针对 Clash Verge 的配置与 Windows TUN 参数提供兼容支持�
 
 ### clash-rs-desktop（概念验证）
 
-[clash-rs-desktop](https://github.com/ibigbug/clash-rs-desktop)（Choclite 桌面版）是一个面向 Windows 与 Linux 的 ClashRS 桌面客户端，目前处于**概念验证（PoC）阶段**，支持系统代理模式与基于后台服务的 TUN 增强模式。
+[clash-rs-desktop](https://github.com/oxi-proxy/clash-rs-desktop)（Choclite 桌面版）是一个面向 Windows 与 Linux 的 ClashRS 桌面客户端，目前处于**概念验证（PoC）阶段**，支持系统代理模式与基于后台服务的 TUN 增强模式。
 
 ## 移动端客户端
 
