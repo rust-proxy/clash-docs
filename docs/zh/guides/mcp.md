@@ -105,11 +105,11 @@ ClashRS 会保留最近 512 次失败的出站连接（TCP 和 UDP）。`suggest
 
 `check_leaks` 查找绕过代理的流量：
 
-- 未加 `no-resolve` 的 `GEOIP` 和 `IP-CIDR` 规则，会让最终走代理的域名先用本地 DNS 解析。
-- 不经代理的明文 DNS 服务器。
-- 绕过 TUN 的 DNS，以及在有全局 IPv6 地址的机器上绕过 TUN 的 IPv6 流量。
+- 未加 `no-resolve` 的 `GEOIP` 和 `IP-CIDR` 规则，会让后面规则才走代理的域名先经 ClashRS 配置的 DNS 服务器解析。
+- 查询直接发出的明文 DNS 服务器。它会顺着 `#代理` 跟踪代理组当前的选择，开启 `dns.respect-rules` 时还会看每个服务器匹配的规则。
+- TUN 没有接管应答的 DNS 查询，以及在有全局 IPv6 地址的机器上可能绕过 TUN 的 IPv6 流量。
 
-设置 `probe: true` 时，还会通过 `api.ipify.org` 比较经 DIRECT 和经代理（最终 `MATCH` 的目标，或 `via` 指定的代理）看到的公网 IP，并通过 `whoami.akamai.net` 显示实际向权威 DNS 发起查询的解析器。两个工具都不会修改任何配置。
+设置 `probe: true` 时，还会通过 `api.ipify.org` 比较经 DIRECT 和经代理看到的公网 IP。不传 `via` 时，规则模式用最终 `MATCH` 的目标，全局模式用 `GLOBAL`；直连模式下没有可比较的代理，除非传入 `via`，否则这一项会报错。它还会通过 `whoami.akamai.net` 显示实际向权威 DNS 发起查询的解析器。两个工具都不会修改任何配置。
 
 ## 面板中的 AI 助手 { #ai-assistant-in-the-dashboard }
 
