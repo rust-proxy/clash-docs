@@ -1,6 +1,6 @@
 [project]
 site_name = "ClashRS User Manual"
-site_url = "https://docs.watfaq.com/clash/en/"
+site_url = "https://docs.oxi-proxy.dev/clash/en/"
 docs_dir = "docs/en"
 site_dir = "site/clash/en"
 repo_name = "clash-rs"
