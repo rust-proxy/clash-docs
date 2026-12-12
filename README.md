@@ -1,6 +1,6 @@
 # ClashRS 用户手册
 
-[![Deploy](https://github.com/rust-proxy/clash-docs/actions/workflows/deploy.yml/badge.svg)](https://github.com/rust-proxy/clash-docs/actions/workflows/deploy.yml)
+[![Deploy](https://github.com/oxi-proxy/docs/actions/workflows/deploy.yml/badge.svg)](https://github.com/oxi-proxy/docs/actions/workflows/deploy.yml)
 [![License: CC0-1.0](https://img.shields.io/badge/License-CC0%201.0-lightgrey.svg)](LICENSE)
 
 本仓库托管 [ClashRS](https://github.com/oxi-proxy/clash-rs) 的英文与简体中文双语用户手册，基于 [Zensical](https://zensical.org/) 构建，文档内容以 **ClashRS v0.10.x** 源码为基线持续维护。
@@ -72,7 +72,7 @@ uvx zensical==0.1.4 serve -f zensical.zh.toml
 
 ## 自动部署
 
-推送到 `master` 分支后，[.github/workflows/deploy.yml](.github/workflows/deploy.yml) 会通过 Rust nightly 与 `uv` 执行 `build_site.rs` 和 `tests/check_site.rs`，并将 `site/` 作为 GitHub Pages Artifact 部署上线。
+推送到 `main` 分支后，[.github/workflows/deploy.yml](.github/workflows/deploy.yml) 会通过 Rust nightly 与 `uv` 执行 `build_site.rs` 和 `tests/check_site.rs`，并将 `site/` 作为 GitHub Pages Artifact 部署上线。
 
 仓库的 GitHub Pages 设置为：
 

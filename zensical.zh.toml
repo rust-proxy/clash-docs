@@ -5,7 +5,7 @@ docs_dir = "docs/zh"
 site_dir = "site/clash/zh"
 repo_name = "clash-rs"
 repo_url = "https://github.com/oxi-proxy/clash-rs"
-edit_uri = "https://github.com/rust-proxy/clash-docs/edit/master/docs/zh/"
+edit_uri = "https://github.com/oxi-proxy/docs/edit/main/docs/zh/"
 nav = [
   { "概览" = "index.md" },
   { "快速开始" = [
@@ -113,7 +113,7 @@ alternate = [
 ]
 social = [
   { icon = "fontawesome/brands/github", link = "https://github.com/oxi-proxy/clash-rs" },
-  { icon = "material/file-document", link = "https://github.com/rust-proxy/clash-docs" },
+  { icon = "material/file-document", link = "https://github.com/oxi-proxy/docs" },
 ]
 
 [project.extra.analytics]
